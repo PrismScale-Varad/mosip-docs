@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MOSIP Ticketing — Wireframes &amp; Integration</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root {
+  --bg:#0b0e17; --bg2:#11151f; --panel:#161b27; --panel2:#1d2230;
+  --border:#2a3142; --text:#e6e9f2; --muted:#99a2bb; --accent:#7c5cff;
+  --teal:#4ad6c4; --code:#0d111b; --link:#9b8bff;
+}
+* { box-sizing: border-box; }
+html,body { margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  font-size:15px; line-height:1.6; }
+a { color:var(--link); text-decoration:none; }
+a:hover { text-decoration:underline; }
+code { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:12px;
+  background:var(--code); padding:1px 6px; border-radius:4px; border:1px solid var(--border); color:#c7c1ff; }
+pre { font-family:"SF Mono",Menlo,Consolas,monospace; background:var(--code);
+  border:1px solid var(--border); border-radius:8px; padding:14px 18px; overflow-x:auto; font-size:13px; }
+
+.layout { display:grid; grid-template-columns:280px 1fr; min-height:100vh; }
+aside.sidebar { background:var(--bg2); border-right:1px solid var(--border);
+  padding:24px 18px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+.brand { font-weight:700; color:#fff; }
+.brand .dot { color:var(--accent); }
+.brand-sub { font-size:11px; color:var(--muted); margin-bottom:18px; }
+nav.toc h4 { text-transform:uppercase; font-size:10px; letter-spacing:.08em;
+  color:var(--muted); margin:16px 0 6px; font-weight:600; }
+nav.toc a { display:block; color:var(--text); font-size:12px;
+  padding:5px 8px; margin:1px 0; border-left:2px solid transparent; border-radius:4px; }
+nav.toc a:hover { background:var(--panel); border-left-color:var(--accent); text-decoration:none; }
+
+main { max-width:1300px; padding:48px 48px 100px; }
+section { margin-bottom:64px; scroll-margin-top:24px; }
+h1 { font-size:34px; letter-spacing:-.02em; margin:0 0 10px; }
+h2 { font-size:24px; letter-spacing:-.015em; margin:0 0 12px;
+  border-bottom:1px solid var(--border); padding-bottom:8px; }
+h3 { font-size:18px; margin:24px 0 8px; color:#f0eeff; }
+h4 { font-size:14px; margin:18px 0 6px; color:var(--teal); }
+.muted { color:var(--muted); }
+.lead { font-size:17px; color:#cfd3e6; }
+
+.badges { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+.badge { background:#1b2030; color:#b8c1da; padding:4px 10px;
+  border-radius:999px; font-size:12px; border:1px solid var(--border); }
+.badge.accent { background:rgba(124,92,255,.15); color:#cabfff; border-color:rgba(124,92,255,.35); }
+.badge.ok { background:rgba(94,234,212,.12); color:#b1f0e2; border-color:rgba(94,234,212,.3); }
+
+.hero { background:linear-gradient(135deg,rgba(124,92,255,.15),rgba(74,214,196,.05));
+  border:1px solid var(--border); border-radius:14px; padding:32px; margin-bottom:32px; }
+.hero h1 { font-size:38px; margin-bottom:8px;
+  background:linear-gradient(90deg,#fff,#c7bcff); -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent; background-clip:text; }
+
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--panel2); color:#f5f5ff; font-weight:600; }
+.callout { border-left:3px solid var(--accent); background:rgba(124,92,255,.08);
+  padding:12px 18px; border-radius:0 8px 8px 0; margin:14px 0; }
+.callout.ok { border-left-color:var(--teal); background:rgba(94,234,212,.06); }
+
+ul { padding-left:22px; } li { margin:4px 0; }
+
+/* Screen cards */
+.screen { margin:48px 0; padding-top:8px; scroll-margin-top:24px; }
+.screen-head { display:flex; align-items:baseline; gap:14px; margin-bottom:16px; }
+.screen-id { font-family:"SF Mono",monospace; font-size:13px; color:var(--accent);
+  background:rgba(124,92,255,.12); padding:3px 8px; border-radius:4px; border:1px solid rgba(124,92,255,.3); }
+.screen-title { font-size:20px; font-weight:700; color:#fff; }
+.screen-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+.screen-frame { background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; padding:14px; display:flex; justify-content:center; align-items:center; }
+.screen-frame svg.wf { width:100%; height:auto; max-width:none; }
+.screen-frame svg.wf.phone { max-width:300px; }
+.screen-frame svg.wf.desk { max-width:none; }
+.screen-meta > div { background:var(--panel); border:1px solid var(--border);
+  border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+.screen-meta strong { display:block; font-size:11px; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; }
+.mod-chip { background:rgba(74,214,196,.12); color:#b1f0e2;
+  border:1px solid rgba(74,214,196,.35); border-radius:999px;
+  padding:2px 10px; font-size:12px; }
+.endpoints ul { list-style:none; padding:0; margin:0; }
+.endpoints li { margin:6px 0; padding:6px 8px; background:var(--bg2);
+  border-radius:6px; border:1px solid var(--border); font-size:12.5px;
+  display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.endpoints li code { background:rgba(124,92,255,.12); border-color:rgba(124,92,255,.3);
+  color:#cbbeff; font-weight:600; min-width:50px; text-align:center; }
+.ep-path { font-family:"SF Mono",monospace; color:#cfd3e6; flex:1 1 auto; }
+.ep-note { color:var(--muted); font-size:11.5px; }
+
+/* For desktop screens, span both columns */
+.screen.desk .screen-grid { grid-template-columns:1fr; }
+.screen.desk .screen-frame { padding:10px; }
+
+/* Wireframe text styles inside the SVGs */
+.wf-status { font:600 9px sans-serif; fill:#5b6479; }
+.wf-h1 { font:700 22px sans-serif; fill:#f5f5ff; }
+.wf-h2 { font:700 18px sans-serif; fill:#f0eeff; }
+.wf-h3 { font:600 14px sans-serif; fill:#e6e9f2; }
+.wf-h4 { font:600 12px sans-serif; fill:#cbbeff; }
+.wf-body { font:400 11px sans-serif; fill:#cfd3e6; }
+.wf-label { font:600 10px sans-serif; fill:#99a2bb; text-transform:uppercase; letter-spacing:.04em; }
+.wf-sub { font:400 11px sans-serif; fill:#99a2bb; }
+.wf-hero { font:800 22px sans-serif; fill:#f5f5ff; }
+.wf-chip { font:600 9px sans-serif; letter-spacing:.04em; }
+.wf-btn { font:700 11px sans-serif; }
+.wf-call { font:700 10px sans-serif; fill:white; }
+.wf-ph { font:400 11px sans-serif; fill:#5b6479; }
+.wf-step { font:700 12px sans-serif; }
+.wf-link { font:600 11px sans-serif; fill:#7c5cff; }
+.wf-price { font:700 12px sans-serif; fill:#7c5cff; }
+.wf-emo { font:400 20px serif; }
+.wf-nav { font:400 14px sans-serif; }
+.wf-navlbl { font:400 9px sans-serif; }
+.wf-brand { font:700 13px sans-serif; fill:#fff; }
+.wf-side { font:500 12px sans-serif; }
+.wf-th { font:600 11px sans-serif; fill:#99a2bb; text-transform:uppercase; letter-spacing:.04em; }
+.wf-tick { font:400 9px sans-serif; fill:#5b6479; }
+.wf-code { font:400 10px "SF Mono",monospace; fill:#cfd3e6; }
+
+@media (max-width:1100px) {
+  .layout { grid-template-columns:1fr; }
+  aside.sidebar { position:static; height:auto; }
+  main { padding:24px 16px; }
+  .screen-grid { grid-template-columns:1fr; }
+}
+.footer { margin-top:60px; padding-top:22px; border-top:1px solid var(--border);
+  color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">MOSIP Ticketing<span class="dot">.</span></div>
+    <div class="brand-sub">Wireframes &amp; Integration · v1.0</div>
+    <nav class="toc">
+      <h4>Start</h4>
+  <a href="#intro">1. Introduction</a>
+  <a href="#integration">2. Product integration overview</a>
+  <a href="#approach">3. Approach — Prism vs MOSIP</a>
+  <a href="#modules">4. MOSIP module map</a>
+  <a href="#api">5. API endpoint reference</a>
+  <a href="#convention">6. Wireframe conventions</a>
+<h4>User app</h4>
+  <a href="#wf-u-01">WF-U-01 · Landing / Marketing</a>
+  <a href="#wf-u-02">WF-U-02 · Log in</a>
+  <a href="#wf-u-03">WF-U-03 · Sign up &amp; consent</a>
+  <a href="#wf-u-04">WF-U-04 · Home — event browse</a>
+  <a href="#wf-u-05">WF-U-05 · Event detail</a>
+  <a href="#wf-u-06">WF-U-06 · Checkout</a>
+  <a href="#wf-u-07">WF-U-07 · Selfie capture (with liveness)</a>
+  <a href="#wf-u-08">WF-U-08 · ID scan (18+ events only)</a>
+  <a href="#wf-u-09">WF-U-09 · Issuing animation</a>
+  <a href="#wf-u-10">WF-U-10 · Verified — success</a>
+  <a href="#wf-u-11">WF-U-11 · My tickets — wallet list</a>
+  <a href="#wf-u-12">WF-U-12 · Ticket detail — QR + inspector</a>
+  <a href="#wf-u-13">WF-U-13 · Account</a>
+  <a href="#wf-u-14">WF-U-14 · Delete my data — erasure</a>
+<h4>Gate operator</h4>
+  <a href="#wf-g-01">WF-G-01 · Operator login — start shift</a>
+  <a href="#wf-g-02">WF-G-02 · Gate scanner — idle</a>
+  <a href="#wf-g-03">WF-G-03 · Verifying — three-step check</a>
+  <a href="#wf-g-04">WF-G-04 · Admit — pass</a>
+  <a href="#wf-g-05">WF-G-05 · Deny — face mismatch</a>
+  <a href="#wf-g-06">WF-G-06 · Manual override</a>
+  <a href="#wf-g-07">WF-G-07 · Offline-mode banner</a>
+  <a href="#wf-g-08">WF-G-08 · End-of-shift summary</a>
+<h4>Admin console</h4>
+  <a href="#wf-a-01">WF-A-01 · Admin · Dashboard</a>
+  <a href="#wf-a-02">WF-A-02 · Admin · Events</a>
+  <a href="#wf-a-03">WF-A-03 · Admin · Credential detail</a>
+  <a href="#wf-a-04">WF-A-04 · Admin · Revoke confirmation</a>
+  <a href="#wf-a-05">WF-A-05 · Admin · Keys &amp; JWKS</a>
+  <a href="#wf-a-06">WF-A-06 · Admin · Audit log</a>
+  <a href="#wf-a-07">WF-A-07 · Admin · User &amp; data-subject request</a>
+<h4>Reference</h4>
+  <a href="#flows">End-to-end flows</a>
+  <a href="#components">Component library</a>
+  <a href="#open">Open questions</a>
+
+    </nav>
+  </aside>
+
+  <main>
+
+    <div class="hero">
+      <div class="badges">
+        <span class="badge accent">Wireframes</span>
+        <span class="badge">User app · Gate · Admin</span>
+        <span class="badge ok">MOSIP Inji integration mapped</span>
+        <span class="badge">REST endpoints annotated</span>
+      </div>
+      <h1>Wireframes &amp; Product Integration</h1>
+      <p class="lead">A low-fidelity wireframe set for the MOSIP Ticketing — Verified-Entry Platform.
+      Each screen is annotated with the MOSIP modules it touches and the REST endpoints it calls. Inspired by the
+      Prism Tickets demo (face-ticket.vercel.app), but re-shaped around a credentialing-first, privacy-first MOSIP architecture.</p>
+    </div>
+
+    <!-- 1. INTRO -->
+    <section id="intro">
+      <h2>1. Introduction <a href="#intro" style="color:var(--muted);opacity:.4">#</a></h2>
+      <p>This document is the wireframe + integration blueprint for the Verified-Entry Platform. It sits alongside, and is consistent with, the BRD, FRD, NFR, DPIA, Test Strategy and Solutioning documents. Its purpose is to:</p>
+      <ul>
+        <li>Show every screen across the three surfaces — the user-facing app, the gate-operator kiosk, and the admin console — at low fidelity.</li>
+        <li>Map each screen to the MOSIP modules and the REST endpoints it depends on, so engineering can scope and partition the build.</li>
+        <li>Make the privacy story visible end-to-end: where the ID is captured, where it is discarded, what is kept.</li>
+      </ul>
+      <p>The wireframes are <em>not</em> the final UI. They are a hand-off artifact for the design team and a contract for engineering — endpoint paths and module names match what the FRD and Solutioning document already define.</p>
+    </section>
+
+    <!-- 2. INTEGRATION OVERVIEW -->
+    <section id="integration">
+      <h2>2. Product integration overview <a href="#integration" style="color:var(--muted);opacity:.4">#</a></h2>
+      <p>The product is composed of three apps wired around one credentialing backbone:</p>
+      <table>
+        <thead><tr><th>Surface</th><th>What it does</th><th>Primary MOSIP module(s)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Consumer app</strong> (web &amp; mobile)</td><td>Browse, buy, enrol selfie, hold tickets, present at gate</td><td>Inji VCI Client SDK · PixelPass</td></tr>
+          <tr><td><strong>Gate kiosk</strong></td><td>Scan tickets, verify online &amp; offline, admit / deny</td><td>Inji Verify · PixelPass · Claim 169 · TF.js face match</td></tr>
+          <tr><td><strong>Admin console</strong></td><td>Operate the platform — events, credentials, keys, audit, users</td><td>Inji Certify · Mimoto · status-list publisher</td></tr>
+        </tbody>
+      </table>
+      <p>The shared backbone is the <strong>Verified-Entry Service</strong> — a small REST façade in front of the MOSIP Inji stack. The three apps all integrate through it; none of them speaks directly to Inji Certify, Mimoto or Inji Verify. This is what makes the capability reusable across multiple ticketing &amp; AI products (BR-05, BR-09).</p>
+
+      <h3>End-to-end user journey</h3>
+      <ol>
+        <li><strong>Discover</strong> — user lands on the consumer app and picks an event.</li>
+        <li><strong>Buy</strong> — checkout creates an order and (if 18+) flags age verification.</li>
+        <li><strong>Enrol</strong> — selfie + liveness; for 18+ events, a one-shot ID scan that is OCR-read and then discarded.</li>
+        <li><strong>Issue</strong> — Inji Certify signs a W3C Verifiable Credential carrying the photo hash and the boolean age claim. Mimoto pushes a credential-offer URI to the device.</li>
+        <li><strong>Sync</strong> — the embedded Inji VCI Client SDK silently downloads the credential into the device's secure storage. No wallet UI is shown.</li>
+        <li><strong>Walk in</strong> — at the gate, the credential is presented (online via OpenID4VP; offline as a PixelPass / Claim 169 QR). The gate verifies the signature, the age claim (if needed) and runs a 1:1 face match against the live face. Decision in under two seconds, online or offline.</li>
+      </ol>
+    </section>
+
+    <!-- 3. APPROACH COMPARISON -->
+    <section id="approach">
+      <h2>3. Approach — Prism vs. MOSIP <a href="#approach" style="color:var(--muted);opacity:.4">#</a></h2>
+      <p>The reference design at <a href="https://face-ticket-user.vercel.app/">face-ticket-user.vercel.app</a> and <a href="https://face-ticket-admin.vercel.app/">face-ticket-admin.vercel.app</a> shows a different architecture for the same problem. Both are valid; the trade-offs matter.</p>
+      <table>
+        <thead><tr><th></th><th>Prism (reference)</th><th>This platform (MOSIP)</th></tr></thead>
+        <tbody>
+          <tr><td>Identity primitive</td><td>512-dim ArcFace vector stored in a central pgvector index</td><td>W3C Verifiable Credential, signed, held by the user</td></tr>
+          <tr><td>Where the biometric lives</td><td>Central server database</td><td>Inside the holder's credential — no central biometric store</td></tr>
+          <tr><td>Verification at the gate</td><td>1:N match against the central index — requires network</td><td>1:1 match against the photo embedded in the signed credential — works offline</td></tr>
+          <tr><td>Age verification</td><td>Not in scope</td><td>SD-JWT carries a boolean <code>age_at_least_18</code>; the ID/DOB are discarded</td></tr>
+          <tr><td>Privacy posture</td><td>Central biometric DB; deletion possible but trust-based</td><td>Data minimisation: only a hash + low-res reference; selective disclosure at the gate</td></tr>
+          <tr><td>Multi-tenant reuse</td><td>App-specific</td><td>Designed as a plug-in service for many ticketing / AI products</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><strong>Why we chose the MOSIP approach.</strong> The privacy story is the differentiator: no central biometric database, the user holds their own credential, the gate works without the network, and compliance can be evidenced cryptographically.</div>
+    </section>
+
+    <!-- 4. MOSIP MODULES -->
+    <section id="modules">
+      <h2>4. MOSIP module map <a href="#modules" style="color:var(--muted);opacity:.4">#</a></h2>
+      <p>Each MOSIP component, what it does for this platform, and which screens depend on it.</p>
+      <table>
+        <thead><tr><th>Module</th><th>Role in this platform</th><th>Used on screens</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Inji Certify</strong> <span class="badge accent">Issuer</span></td>
+              <td>OpenID4VCI draft-13 credential issuer. Signs the Verifiable Credential (SD-JWT) with the issuer key held in an HSM/KMS.</td>
+              <td>WF-U-09, WF-U-14, WF-A-03, WF-A-04, WF-A-05, WF-A-07</td></tr>
+          <tr><td><strong>Inji VCI Client SDK</strong> <span class="badge accent">Wallet</span></td>
+              <td>Embedded in the consumer app. Performs the OpenID4VCI exchange and stores the credential in the device secure enclave. No wallet UI.</td>
+              <td>WF-U-02, WF-U-03, WF-U-07, WF-U-09, WF-U-10, WF-U-11, WF-U-13</td></tr>
+          <tr><td><strong>Mimoto</strong> <span class="badge accent">BFF</span></td>
+              <td>Backend-for-Frontend bridging the embedded SDK and the issuer. Owns wallet binding and the credential-offer push.</td>
+              <td>WF-U-03, WF-U-09, WF-U-13, WF-A-03, WF-A-07</td></tr>
+          <tr><td><strong>Inji Verify</strong> <span class="badge accent">Verifier</span></td>
+              <td>OpenID4VP verification service used by online gates. React SDK on the kiosk side.</td>
+              <td>WF-G-01, WF-G-02, WF-G-03, WF-G-04, WF-G-05, WF-A-01</td></tr>
+          <tr><td><strong>PixelPass</strong> <span class="badge accent">Encoder</span></td>
+              <td>Encodes a credential + reference photo into a base45 CBOR (Claim 169) so it fits in an offline QR.</td>
+              <td>WF-U-12, WF-G-02, WF-G-03, WF-G-07</td></tr>
+          <tr><td><strong>Claim 169 standard</strong> <span class="badge accent">Format</span></td>
+              <td>The MOSIP IANA-registered CWT claim for identity data carried in a QR. Used for the offline gate path.</td>
+              <td>WF-U-12, WF-G-03, WF-G-07</td></tr>
+          <tr><td><strong>1:1 Face match (TF.js / TFLite)</strong> <span class="badge">Adjacent</span></td>
+              <td>On-device biometric matcher. Not a MOSIP module — but the missing piece that closes the “is this the person” loop at the gate.</td>
+              <td>WF-G-03, WF-G-04, WF-G-05, WF-G-07</td></tr>
+          <tr><td><strong>OCR + age service</strong> <span class="badge">Adjacent</span></td>
+              <td>Reads the DOB from a scanned ID for the age-verification flow, then the ID and DOB are discarded.</td>
+              <td>WF-U-08, WF-A-03</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. API REFERENCE -->
+    <section id="api">
+      <h2>5. API endpoint reference <a href="#api" style="color:var(--muted);opacity:.4">#</a></h2>
+      <p>The endpoints called from each wireframe. The Verified-Entry façade owns the consumer contract; Mimoto / Inji Certify / Inji Verify are spoken to from the backend.</p>
+      <h3>5.1 Verified-Entry façade (consumer contract)</h3>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td><code>/verified-entry/v1/orders</code></td><td>POST</td><td>Create an order; mint a Shadow ID; flag requires_age_verify</td><td>WF-U-06</td></tr>
+          <tr><td><code>/verified-entry/v1/orders/{id}/enroll</code></td><td>POST</td><td>Upload selfie (+ ID for 18+); receive credential offer</td><td>WF-U-07, WF-U-08</td></tr>
+          <tr><td><code>/verified-entry/v1/credentials/{id}</code></td><td>GET</td><td>Return the full credential envelope</td><td>WF-U-10, WF-U-12</td></tr>
+          <tr><td><code>/verified-entry/v1/credentials/{id}/status</code></td><td>GET</td><td>Active / revoked / expired</td><td>WF-U-11, WF-U-12</td></tr>
+          <tr><td><code>/verified-entry/v1/credentials/{id}/revoke</code></td><td>POST</td><td>Revoke (admin / privacy erase)</td><td>WF-U-14, WF-A-04</td></tr>
+        </tbody>
+      </table>
+      <h3>5.2 OpenID4VCI / VP (MOSIP standard endpoints)</h3>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td><code>/.well-known/openid-credential-issuer</code></td><td>GET</td><td>Issuer metadata discovery</td><td>SDK (WF-U-09)</td></tr>
+          <tr><td><code>/v1/certify/issuance/credential_offer</code></td><td>POST</td><td>Mint pre-authorized credential offer</td><td>WF-U-09</td></tr>
+          <tr><td><code>/v1/certify/issuance/credential</code></td><td>POST</td><td>Wallet downloads the signed VC</td><td>WF-U-09</td></tr>
+          <tr><td><code>/inji-verify/openid4vp/start</code></td><td>POST</td><td>Initiate online VP at the gate</td><td>WF-U-12, WF-G-03</td></tr>
+          <tr><td><code>/inji-verify/openid4vp/respond</code></td><td>POST</td><td>Holder responds with the VP</td><td>WF-U-12, WF-G-03</td></tr>
+        </tbody>
+      </table>
+      <h3>5.3 Admin &amp; operator</h3>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td><code>/admin/credentials/{id}</code></td><td>GET</td><td>Full envelope + issuance trace</td><td>WF-A-03</td></tr>
+          <tr><td><code>/admin/credentials/{id}/revoke</code></td><td>POST</td><td>Revoke + publish status list + emit event</td><td>WF-A-04</td></tr>
+          <tr><td><code>/admin/keys</code> / <code>/admin/keys/rotate</code></td><td>GET / POST</td><td>Issuer key lifecycle</td><td>WF-A-05</td></tr>
+          <tr><td><code>/admin/jwks/publish</code></td><td>POST</td><td>Publish .well-known JWKS</td><td>WF-A-05</td></tr>
+          <tr><td><code>/admin/status-list/{n}.json</code></td><td>GET</td><td>Inspect a W3C BitstringStatusList</td><td>WF-A-05, gate sync</td></tr>
+          <tr><td><code>/admin/audit</code></td><td>GET</td><td>Paged tamper-evident audit log</td><td>WF-A-06</td></tr>
+          <tr><td><code>/admin/users/{id}</code></td><td>GET</td><td>User profile + bindings + consent</td><td>WF-A-07</td></tr>
+          <tr><td><code>/admin/users/{id}/erase</code></td><td>POST</td><td>Data-subject erasure (cascade revocation)</td><td>WF-A-07</td></tr>
+          <tr><td><code>/operator/login</code></td><td>POST</td><td>Tier-3 operator authentication</td><td>WF-G-01</td></tr>
+          <tr><td><code>/operator/admit</code> · <code>/operator/deny</code> · <code>/operator/override</code></td><td>POST</td><td>Gate entry decisions (audited)</td><td>WF-G-04, WF-G-05, WF-G-06</td></tr>
+          <tr><td><code>/operator/shift/close</code></td><td>POST</td><td>Close a gate shift</td><td>WF-G-08</td></tr>
+        </tbody>
+      </table>
+      <h3>5.4 Events emitted on the bus (FR-40)</h3>
+      <ul>
+        <li><code>credential.issued</code> — new VC signed and delivered.</li>
+        <li><code>credential.revoked</code> — explicit revocation or privacy erasure.</li>
+        <li><code>presentation.verified</code> · <code>presentation.denied</code> — gate decisions.</li>
+        <li><code>override.granted</code> — supervised override at the gate.</li>
+        <li><code>audit.jwks.refresh</code> / <code>audit.statuslist.publish</code> — trust-artefact lifecycle.</li>
+      </ul>
+    </section>
+
+    <!-- 6. CONVENTIONS -->
+    <section id="convention">
+      <h2>6. Wireframe conventions <a href="#convention" style="color:var(--muted);opacity:.4">#</a></h2>
+      <ul>
+        <li>Each wireframe has an ID (<code>WF-U-nn</code> for the user app, <code>WF-G-nn</code> for the gate kiosk, <code>WF-A-nn</code> for admin).</li>
+        <li>Phone-frame screens show the consumer app and the kiosk; desktop screens are admin pages.</li>
+        <li>Purple = primary action / MOSIP-related; teal = success / verified; amber = warning; pink = denial / privacy danger.</li>
+        <li>Status chips re-use the colour system from the solutioning document so visuals stay consistent.</li>
+        <li>The cards next to each wireframe state what the user does, the MOSIP modules called, and the exact API endpoints involved.</li>
+      </ul>
+    </section>
+
+    <!-- USER APP -->
+    <section id="user-app">
+      <h2>User app (consumer)</h2>
+      <p class="muted">Web + mobile wireframes for the buying, enrolment and ticket-wallet experience. Phase 1 consumer-web is already a working prototype of these flows.</p>
+      
+<div class="screen" id="wf-u-01">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-01</div>
+    <div class="screen-title">Landing / Marketing</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">TicketVerse</text>
+  <rect x="36" y="100" width="95" height="20" rx="10" fill="#7c5cff22" stroke="#7c5cff"/>
+  <text x="83.5" y="114" class="wf-chip" fill="#cbbeff" text-anchor="middle">Now in beta</text>
+  <text x="36" y="160" class="wf-hero">Skip the queue.</text>
+  <text x="36" y="190" class="wf-hero" fill="#7c5cff">Your face is your ticket.</text>
+  <text x="36" y="218" class="wf-body" textLength="280" lengthAdjust="spacingAndGlyphs">Book your seat. Take a selfie at checkout.</text>
+  <text x="36" y="232" class="wf-body" textLength="280" lengthAdjust="spacingAndGlyphs">Walk in on event day — no QR, no queue.</text>
+  <rect x="36" y="256" width="308" height="44" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="283.0" class="wf-btn" fill="white" text-anchor="middle">Get started</text>
+  <rect x="36" y="308" width="308" height="40" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="190.0" y="333.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">I already have an account</text>
+
+  <text x="36" y="384" class="wf-h3">How it works</text>
+  <rect x="36" y="396" width="308" height="76" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="422" class="wf-h4">1. Enroll once</text>
+  <text x="56" y="442" class="wf-body">Selfie + blink at checkout. ~10 s.</text>
+  <text x="56" y="458" class="wf-body" fill="#4ad6c4">→ Issues a signed VC into your wallet</text>
+  <rect x="36" y="484" width="308" height="76" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="510" class="wf-h4">2. Walk in</text>
+  <text x="56" y="530" class="wf-body">Face-match at the gate. Under 2 s.</text>
+  <text x="56" y="546" class="wf-body" fill="#4ad6c4">→ Verifies offline against your VC photo</text>
+  <rect x="36" y="572" width="308" height="76" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="598" class="wf-h4">3. Privacy first</text>
+  <text x="56" y="618" class="wf-body">Only a boolean &amp; a hash are stored.</text>
+  <text x="56" y="634" class="wf-body" fill="#4ad6c4">→ Selective disclosure (SD-JWT)</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>First-time visitor view. Explains the value proposition: face-as-ticket + privacy-first. Funnels into account creation or login.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">—</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/api/events?featured=true</span><span class="ep-note">Marketing feed (cacheable)</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Static content; no MOSIP integration on this page.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-02">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-02</div>
+    <div class="screen-title">Log in</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Log in</text>
+  <text x="36" y="120" class="wf-body">Welcome back. Sign in to your wallet.</text>
+  <text x="36" y="170" class="wf-label">Email</text>
+  <rect x="36" y="178" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="203.0" class="wf-ph" text-anchor="middle">you@example.com</text>
+  <text x="36" y="244" class="wf-label">Password</text>
+  <rect x="36" y="252" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="277.0" class="wf-ph" text-anchor="middle">••••••••</text>
+  <rect x="36" y="310" width="308" height="44" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="337.0" class="wf-btn" fill="white" text-anchor="middle">Log in</text>
+  <text x="190" y="376" class="wf-link" text-anchor="middle">Forgot password?</text>
+
+  <line x1="36" y1="420" x2="160" y2="420" stroke="#2a3142"/>
+  <text x="190" y="424" class="wf-body" text-anchor="middle">or</text>
+  <line x1="220" y1="420" x2="344" y2="420" stroke="#2a3142"/>
+
+  <rect x="36" y="440" width="308" height="40" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="190.0" y="465.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Continue with Apple</text>
+  <rect x="36" y="488" width="308" height="40" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="190.0" y="513.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Continue with Google</text>
+
+  <text x="190" y="640" class="wf-body" text-anchor="middle">Don&apos;t have an account?</text>
+  <text x="190" y="660" class="wf-link" text-anchor="middle">Sign up →</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Returning user signs in. After login, the embedded VCI Client SDK re-binds to the local secure storage and the wallet ticket list re-hydrates.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/auth/login</span><span class="ep-note">Standard auth — issues a session token</span></li><li><code>POST</code> <span class="ep-path">/binding/wallet-binding</span><span class="ep-note">Mimoto BFF — re-binds the device key to the user record</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Wallet binding is silent — the user sees a normal login.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-03">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-03</div>
+    <div class="screen-title">Sign up &amp; consent</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Create account</text>
+  <text x="36" y="120" class="wf-body">Two minutes to set up. We&apos;ll do the wallet bit silently.</text>
+  <text x="36" y="166" class="wf-label">Full name</text>
+  <rect x="36" y="174" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="199.0" class="wf-ph" text-anchor="middle"></text>
+  <text x="36" y="240" class="wf-label">Email</text>
+  <rect x="36" y="248" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="273.0" class="wf-ph" text-anchor="middle"></text>
+  <text x="36" y="314" class="wf-label">Password</text>
+  <rect x="36" y="322" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="347.0" class="wf-ph" text-anchor="middle"></text>
+  <text x="36" y="388" class="wf-label">Mobile (for ticket push)</text>
+  <rect x="36" y="396" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="421.0" class="wf-ph" text-anchor="middle"></text>
+
+  <rect x="36" y="450" width="308" height="76" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="52" y="476" class="wf-body" fill="#cbbeff">By signing up, you agree to:</text>
+  <text x="52" y="494" class="wf-body">• Selfie capture at checkout (consent)</text>
+  <text x="52" y="510" class="wf-body">• Privacy notice &amp; DPIA terms</text>
+
+  <rect x="36" y="548" width="308" height="44" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="575.0" class="wf-btn" fill="white" text-anchor="middle">Create account &amp; bind wallet</text>
+  <text x="190" y="616" class="wf-body" text-anchor="middle" fill="#5b6479">Wallet key generated on this device</text>
+  <text x="190" y="632" class="wf-body" text-anchor="middle" fill="#5b6479">(stored in Secure Enclave / Keystore)</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>New account creation. The privacy notice and biometric consent are presented here, before any selfie is captured. Holder key pair is generated on-device and bound to the user record.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span> <span class="mod-chip">Mimoto</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/auth/register</span><span class="ep-note">Create user record</span></li><li><code>POST</code> <span class="ep-path">/binding/binding-otp</span><span class="ep-note">Mimoto — issues an OTP for wallet binding</span></li><li><code>POST</code> <span class="ep-path">/binding/wallet-binding</span><span class="ep-note">Mimoto — registers the device holder public key</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Consent is the lawful basis for biometric processing (DPIA §8).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-04">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-04</div>
+    <div class="screen-title">Home — event browse</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="58" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">TicketVerse</text><text x="36" y="84" class="wf-sub">Hi, Alex</text>
+  <rect x="36" y="116" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="141.0" class="wf-ph" text-anchor="middle">🔎  Search events, venues, artists</text>
+  <text x="36" y="178" class="wf-h3">Now showing</text>
+  
+  <rect x="36" y="196" width="308" height="88" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="44" y="206" width="68" height="68" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="246" class="wf-emo" text-anchor="middle">🎫</text>
+  <text x="124" y="224" class="wf-h4">Mumbai Marathon</text>
+  <text x="124" y="242" class="wf-body">Marine Drive · Wed 3 Jun</text>
+  <text x="124" y="268" class="wf-price">₹499</text>
+  <rect x="280" y="204" width="60" height="20" rx="10" fill="#4ad6c422" stroke="#4ad6c4"/>
+  <text x="310.0" y="218" class="wf-chip" fill="#4ad6c4" text-anchor="middle">GA</text>
+  <rect x="36" y="296" width="308" height="88" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="44" y="306" width="68" height="68" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="346" class="wf-emo" text-anchor="middle">🎫</text>
+  <text x="124" y="324" class="wf-h4">Flume — Palaces Tour</text>
+  <text x="124" y="342" class="wf-body">Hordern Pavilion · 22 Jun</text>
+  <text x="124" y="368" class="wf-price">₹2,899</text>
+  <rect x="280" y="304" width="60" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="310.0" y="318" class="wf-chip" fill="#ffb86b" text-anchor="middle">18+</text>
+  <rect x="36" y="396" width="308" height="88" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="44" y="406" width="68" height="68" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="446" class="wf-emo" text-anchor="middle">🎫</text>
+  <text x="124" y="424" class="wf-h4">Future Classic Sounds</text>
+  <text x="124" y="442" class="wf-body">Centennial Park · 14 Nov</text>
+  <text x="124" y="468" class="wf-price">₹3,999</text>
+  <rect x="280" y="404" width="60" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="310.0" y="418" class="wf-chip" fill="#ffb86b" text-anchor="middle">18+</text>
+  <rect x="36" y="496" width="308" height="88" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="44" y="506" width="68" height="68" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="546" class="wf-emo" text-anchor="middle">🎫</text>
+  <text x="124" y="524" class="wf-h4">The Stones — Last Tour</text>
+  <text x="124" y="542" class="wf-body">Allianz Stadium · 3 Dec</text>
+  <text x="124" y="568" class="wf-price">₹6,499</text>
+  <rect x="280" y="504" width="60" height="20" rx="10" fill="#4ad6c422" stroke="#4ad6c4"/>
+  <text x="310.0" y="518" class="wf-chip" fill="#4ad6c4" text-anchor="middle">GA</text>
+  <rect x="16" y="700" width="348" height="44" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="74.0" y="718" class="wf-nav" fill="#7c5cff" text-anchor="middle">⌂</text>
+  <text x="74.0" y="732" class="wf-navlbl" fill="#7c5cff" text-anchor="middle">Home</text>
+  <text x="190.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">🎫</text>
+  <text x="190.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Tickets</text>
+  <text x="306.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">👤</text>
+  <text x="306.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Account</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Event catalogue. 18+ events are visually marked; the system already knows which will require ID verification at checkout.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Verified-Entry API</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/api/events</span><span class="ep-note">Event list (mirrors mock-data → real Phase 2 service)</span></li><li><code>GET</code> <span class="ep-path">/api/events/{id}</span><span class="ep-note">Detail fetch</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-05">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-05</div>
+    <div class="screen-title">Event detail</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="220" fill="#3b3565"/>
+  <text x="190" y="140" class="wf-hero" text-anchor="middle" fill="white">🎧</text>
+  <rect x="28" y="234" width="60" height="20" rx="10" fill="#0008" stroke="#0000"/>
+  <text x="58.0" y="248" class="wf-chip" fill="white" text-anchor="middle">← back</text>
+  <rect x="296" y="234" width="60" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="326.0" y="248" class="wf-chip" fill="#ffb86b" text-anchor="middle">18+</text>
+  <rect x="196" y="234" width="60" height="20" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
+  <text x="226.0" y="248" class="wf-chip" fill="white" text-anchor="middle">music</text>
+
+  <text x="36" y="284" class="wf-h2">Flume — Palaces Tour</text>
+  <text x="36" y="306" class="wf-body" fill="#99a2bb">Hordern Pavilion · Sydney · Wed 22 Jun, 8:00 PM</text>
+
+  <rect x="36" y="326" width="308" height="64" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="52" y="350" class="wf-body" fill="#ffb86b">ⓘ  18+ event — ID verification required</text>
+  <text x="52" y="368" class="wf-body" fill="#99a2bb">We&apos;ll never store your birthdate, just the result.</text>
+
+  <text x="36" y="416" class="wf-h3">About</text>
+  <text x="36" y="436" class="wf-body">Future-bass on a stadium scale. Licensed</text>
+  <text x="36" y="450" class="wf-body">venue. Standing &amp; reserved tiers available.</text>
+
+  <text x="36" y="492" class="wf-h3">Pricing tier</text>
+  <rect x="36" y="504" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="530" class="wf-body">Standing GA — ₹2,899</text>
+  <rect x="36" y="556" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="582" class="wf-body">Section A · Row 12 — ₹3,499</text>
+  <rect x="36" y="608" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="634" class="wf-body">VIP &amp; meet — ₹6,999</text>
+
+  <rect x="36" y="668" width="308" height="56" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="701.0" class="wf-btn" fill="white" text-anchor="middle">Continue to checkout  →</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Detailed event view with explicit 18+ disclosure callout. The “we never store your birthdate” message sets expectations before the age-verify flow.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Verified-Entry API</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/api/events/{id}</span><span class="ep-note">Event detail</span></li><li><code>GET</code> <span class="ep-path">/api/events/{id}/availability</span><span class="ep-note">Live availability per tier</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-06">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-06</div>
+    <div class="screen-title">Checkout</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Checkout</text>
+  <circle cx="80" cy="100" r="13" fill="#7c5cff"/><text x="80" y="104" class="wf-step" text-anchor="middle" fill="white">1</text><text x="80" y="128" class="wf-body" text-anchor="middle" fill="#7c5cff">Cart</text><line x1="98" y1="100" x2="182" y2="100" stroke="#2a3142" stroke-width="2"/><circle cx="200" cy="100" r="13" fill="#3a4258"/><text x="200" y="104" class="wf-step" text-anchor="middle" fill="#5b6479">2</text><text x="200" y="128" class="wf-body" text-anchor="middle" fill="#3a4258">Verify</text><line x1="218" y1="100" x2="302" y2="100" stroke="#2a3142" stroke-width="2"/><circle cx="320" cy="100" r="13" fill="#3a4258"/><text x="320" y="104" class="wf-step" text-anchor="middle" fill="#5b6479">3</text><text x="320" y="128" class="wf-body" text-anchor="middle" fill="#3a4258">Done</text>
+  <rect x="36" y="154" width="308" height="100" rx="10" fill="#2e2a4a" stroke="#2a3142"/>
+  <text x="56" y="178" class="wf-h4">Flume — Palaces Tour</text>
+  <text x="56" y="198" class="wf-body" fill="#cbbeff">Hordern Pavilion, Sydney</text>
+  <text x="56" y="218" class="wf-body" fill="#cbbeff">Wed, 22 Jun, 8:00 PM</text>
+  <text x="56" y="240" class="wf-body" fill="#ffb86b">18+ · ID required after payment</text>
+
+  <text x="36" y="280" class="wf-h3">Tier</text>
+  <rect x="36" y="290" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="314" class="wf-body">Standing GA</text>
+  <text x="328" y="314" class="wf-body" text-anchor="end" fill="#7c5cff">₹2,899</text>
+
+  <text x="36" y="356" class="wf-h3">Payment</text>
+  <rect x="36" y="366" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="390" class="wf-body">•••• 4242  (Visa)</text>
+  <text x="328" y="390" class="wf-body" text-anchor="end" fill="#5eead4">change</text>
+
+  <text x="36" y="436" class="wf-h3">Order summary</text>
+  <text x="36" y="458" class="wf-body">Ticket (1)</text>
+  <text x="328" y="458" class="wf-body" text-anchor="end">₹2,899</text>
+  <text x="36" y="478" class="wf-body">Booking fee</text>
+  <text x="328" y="478" class="wf-body" text-anchor="end">₹49</text>
+  <line x1="36" y1="492" x2="344" y2="492" stroke="#2a3142"/>
+  <text x="36" y="518" class="wf-h4">Total</text>
+  <text x="328" y="518" class="wf-h4" text-anchor="end" fill="#7c5cff">₹2,948</text>
+
+  <rect x="36" y="546" width="308" height="64" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="52" y="570" class="wf-body" fill="#5eead4">ⓘ  Next: short selfie capture (~10s)</text>
+  <text x="52" y="588" class="wf-body" fill="#99a2bb">+ one ID scan for this 18+ event.</text>
+
+  <rect x="36" y="626" width="308" height="56" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="659.0" class="wf-btn" fill="white" text-anchor="middle">Pay ₹2,948 &amp; continue</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Seat selection + payment. Order creation on Pay; on success the buyer is routed to the verify flow. Shadow ID is minted for buyers without an existing user record.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Verified-Entry API</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/verified-entry/v1/orders</span><span class="ep-note">Creates the order; returns shadow_id + requires_age_verify flag</span></li><li><code>POST</code> <span class="ep-path">/payments/charge</span><span class="ep-note">External payment provider — unchanged</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>If requires_age_verify is false, the next screen is selfie-only (skip WF-U-08).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-07">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-07</div>
+    <div class="screen-title">Selfie capture (with liveness)</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Selfie capture</text>
+  <text x="36" y="120" class="wf-body">Look straight at the camera and blink once when the ring pulses.</text>
+  <rect x="36" y="152" width="308" height="308" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <circle cx="190" cy="306" r="120" fill="none" stroke="#7c5cff" stroke-width="3" stroke-dasharray="6 8"/>
+  <ellipse cx="190" cy="290" rx="50" ry="60" fill="#2a3142" stroke="#3a4258"/>
+  <circle cx="172" cy="278" r="3" fill="white"/><circle cx="208" cy="278" r="3" fill="white"/>
+  <path d="M174 312 Q190 322 206 312" stroke="white" stroke-width="2" fill="none"/>
+
+  <rect x="36" y="484" width="308" height="76" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="508" class="wf-body" fill="#5eead4">✓  Lighting is good</text>
+  <text x="56" y="528" class="wf-body" fill="#5eead4">✓  Face centered</text>
+  <text x="56" y="548" class="wf-body" fill="#ffb86b">…  Waiting for liveness blink</text>
+
+  <rect x="36" y="584" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="614.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Retake</text>
+  <rect x="200" y="584" width="144" height="50" rx="9" fill="#7c5cff"/>
+  <text x="272.0" y="614.0" class="wf-btn" fill="white" text-anchor="middle">Use this →</text>
+
+  <text x="190" y="666" class="wf-body" fill="#5b6479" text-anchor="middle">By tapping continue you consent to a 1:1 face check</text>
+  <text x="190" y="682" class="wf-body" fill="#5b6479" text-anchor="middle">against your selfie at the gate.</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Live selfie capture with a blink-based liveness check. Captured frame is sent to the backend on Use this.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span> <span class="mod-chip">OCR / Face-match svc</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/verified-entry/v1/orders/{id}/enroll</span><span class="ep-note">multipart/form-data — selfie + holder JWK</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Liveness rejects photos/videos. See FR-06, NFR-19.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-08">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-08</div>
+    <div class="screen-title">ID scan (18+ events only)</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="58" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Age verification</text><text x="36" y="84" class="wf-sub">One ID scan. Result only. ID discarded after.</text>
+  <rect x="36" y="116" width="179" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="125.5" y="130" class="wf-chip" fill="#ffb86b" text-anchor="middle">18+ event · ID required</text>
+
+  <rect x="36" y="152" width="308" height="200" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <rect x="60" y="180" width="260" height="148" rx="6" fill="none" stroke="#7c5cff" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="190" y="220" class="wf-body" text-anchor="middle" fill="#5b6479">Frame your ID inside the box</text>
+  <text x="190" y="240" class="wf-body" text-anchor="middle" fill="#5b6479">Driver&apos;s licence or passport</text>
+  <rect x="120" y="262" width="50" height="38" rx="3" fill="#2a3142"/>
+  <text x="180" y="278" class="wf-body" fill="#99a2bb">JANE SAMPLE DOE</text>
+  <text x="180" y="294" class="wf-body" fill="#99a2bb">DOB 12 Apr 1996</text>
+  <text x="180" y="310" class="wf-body" fill="#99a2bb">DL 8821-552</text>
+
+  <rect x="36" y="374" width="308" height="100" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="52" y="398" class="wf-h4">What happens to this image?</text>
+  <text x="52" y="420" class="wf-body" fill="#99a2bb">1.  OCR reads the date of birth</text>
+  <text x="52" y="438" class="wf-body" fill="#99a2bb">2.  Face on ID is matched to your selfie</text>
+  <text x="52" y="456" class="wf-body" fill="#5eead4">3.  ID image &amp; DOB deleted within 60 s</text>
+
+  <rect x="36" y="500" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="530.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Retake</text>
+  <rect x="200" y="500" width="144" height="50" rx="9" fill="#7c5cff"/>
+  <text x="272.0" y="530.0" class="wf-btn" fill="white" text-anchor="middle">Verify →</text>
+
+  <text x="190" y="600" class="wf-body" text-anchor="middle" fill="#cbbeff">Only the result — age_at_least_18 — is kept,</text>
+  <text x="190" y="616" class="wf-body" text-anchor="middle" fill="#cbbeff">inside your signed credential.</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>One-shot ID capture for age-restricted events. The screen explicitly tells the user the ID is read for OCR + face match and then discarded.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">OCR / Face-match svc</span> <span class="mod-chip">Inji Certify</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/verified-entry/v1/orders/{id}/enroll</span><span class="ep-note">selfie + id_image fields — backend runs OCR + 1:1 match + age math + discard</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Source ID image and DOB are deleted within 60 s (NFR-19, FR-11).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-09">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-09</div>
+    <div class="screen-title">Issuing animation</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Issuing your pass</text>
+
+  <circle cx="190" cy="220" r="48" fill="none" stroke="#2e2a4a" stroke-width="6"/>
+  <circle cx="190" cy="220" r="48" fill="none" stroke="#7c5cff" stroke-width="6"
+          stroke-dasharray="120 240" transform="rotate(-90 190 220)"/>
+  <text x="190" y="226" class="wf-h2" text-anchor="middle" fill="#7c5cff">3 / 4</text>
+
+  <text x="190" y="320" class="wf-h3" text-anchor="middle">Issuing your verified pass</text>
+  <text x="190" y="342" class="wf-body" text-anchor="middle" fill="#99a2bb">No wallet app needed. We&apos;re doing this silently.</text>
+
+  <rect x="36" y="380" width="308" height="200" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="406" class="wf-body" fill="#5eead4">✓  Selfie verified</text>
+  <text x="56" y="426" class="wf-body" fill="#5eead4">✓  Age check passed (≥ 18)</text>
+  <text x="56" y="446" class="wf-body" fill="#5eead4">✓  ID image discarded</text>
+  <text x="56" y="468" class="wf-body" fill="#7c5cff">▶  Signing your credential (Inji Certify)</text>
+  <text x="56" y="488" class="wf-body" fill="#5b6479">○  Storing in this device&apos;s secure enclave</text>
+  <text x="56" y="508" class="wf-body" fill="#5b6479">○  Linking to your ticket</text>
+
+  <line x1="56" y1="528" x2="324" y2="528" stroke="#2a3142"/>
+  <text x="56" y="552" class="wf-body" fill="#cbbeff">~ 4 seconds remaining</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Live progress while the credential is signed and downloaded. The app talks to Mimoto / Inji Certify on the user’s behalf. The wallet is never visible to the user.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify</span> <span class="mod-chip">Mimoto</span> <span class="mod-chip">Inji VCI Client SDK</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/v1/certify/issuance/credential_offer</span><span class="ep-note">Mimoto — mint a credential offer URI</span></li><li><code>POST</code> <span class="ep-path">/token</span><span class="ep-note">PKCE — exchange pre-auth code for access token</span></li><li><code>POST</code> <span class="ep-path">/v1/certify/issuance/credential</span><span class="ep-note">OpenID4VCI — wallet posts proof JWT, receives signed VC</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>SDK error codes map to user-friendly messages (e.g. VCI-006 invalid_proof).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-10">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-10</div>
+    <div class="screen-title">Verified — success</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">You&apos;re in.</text>
+  <circle cx="190" cy="190" r="60" fill="#1f3a32" stroke="#5eead4" stroke-width="3"/>
+  <path d="M165 192 L185 212 L218 174" stroke="#5eead4" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <text x="190" y="284" class="wf-h2" text-anchor="middle">Verified 18+ pass issued</text>
+  <text x="190" y="306" class="wf-body" text-anchor="middle" fill="#99a2bb">Flume — Palaces Tour · Hordern Pavilion</text>
+  <text x="190" y="322" class="wf-body" text-anchor="middle" fill="#99a2bb">Wed, 22 Jun · 8:00 PM</text>
+
+  <rect x="36" y="354" width="308" height="84" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="380" class="wf-body" fill="#5eead4">✓  Bound to your face on this device</text>
+  <text x="56" y="400" class="wf-body" fill="#5eead4">✓  Works offline at the gate</text>
+  <text x="56" y="420" class="wf-body" fill="#5eead4">✓  Selective disclosure: gate sees only “18+”</text>
+
+  <rect x="36" y="458" width="308" height="68" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="482" class="wf-body" fill="#cbbeff">Credential ID</text>
+  <text x="56" y="502" class="wf-body" fill="white">vc_01HX8...</text>
+  <text x="328" y="502" class="wf-link" text-anchor="end">copy</text>
+
+  <rect x="36" y="552" width="308" height="50" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="582.0" class="wf-btn" fill="white" text-anchor="middle">Open my ticket →</text>
+  <rect x="36" y="612" width="308" height="44" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="190.0" y="639.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">All my tickets</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Confirmation screen showing the issued credential ID and what the user just got. Lands them at the ticket detail page next.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/verified-entry/v1/credentials/{id}</span><span class="ep-note">Fetch credential envelope (vc + sdJwt + pixelpass)</span></li><li><code>GET</code> <span class="ep-path">/verified-entry/v1/credentials/{id}/status</span><span class="ep-note">Confirm active</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-11">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-11</div>
+    <div class="screen-title">My tickets — wallet list</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">My tickets</text>
+  <rect x="36" y="100" width="308" height="36" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="123.0" class="wf-ph" text-anchor="middle">🔎  search your wallet</text>
+  
+  <rect x="36" y="152" width="308" height="84" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="48" y="164" width="60" height="60" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="202" class="wf-emo" text-anchor="middle">🎟</text>
+  <text x="120" y="180" class="wf-h4">Flume — Palaces Tour</text>
+  <text x="120" y="198" class="wf-body" fill="#99a2bb">22 Jun · Hordern Pavilion</text>
+  <rect x="120" y="210" width="102" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="171.0" y="224" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+</text>
+  <rect x="36" y="248" width="308" height="84" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="48" y="260" width="60" height="60" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="298" class="wf-emo" text-anchor="middle">🎟</text>
+  <text x="120" y="276" class="wf-h4">The Stones — Last Tour</text>
+  <text x="120" y="294" class="wf-body" fill="#99a2bb">3 Dec · Allianz Stadium</text>
+  <rect x="120" y="306" width="74" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="157.0" y="320" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified</text>
+  <rect x="36" y="344" width="308" height="84" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="48" y="356" width="60" height="60" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="394" class="wf-emo" text-anchor="middle">🎟</text>
+  <text x="120" y="372" class="wf-h4">Future Classic Sounds</text>
+  <text x="120" y="390" class="wf-body" fill="#99a2bb">14 Nov · Centennial Park</text>
+  <rect x="120" y="402" width="130" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="185.0" y="416" class="wf-chip" fill="#ffb86b" text-anchor="middle">Pending issuance</text>
+  <rect x="36" y="440" width="308" height="84" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="48" y="452" width="60" height="60" rx="8" fill="#2e2a4a"/>
+  <text x="78" y="490" class="wf-emo" text-anchor="middle">🎟</text>
+  <text x="120" y="468" class="wf-h4">World Cup QF</text>
+  <text x="120" y="486" class="wf-body" fill="#99a2bb">4 Jul · Marvel Stadium</text>
+  <rect x="120" y="498" width="74" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="157.0" y="512" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified</text>
+  <rect x="16" y="700" width="348" height="44" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="74.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">⌂</text>
+  <text x="74.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Home</text>
+  <text x="190.0" y="718" class="wf-nav" fill="#7c5cff" text-anchor="middle">🎫</text>
+  <text x="190.0" y="732" class="wf-navlbl" fill="#7c5cff" text-anchor="middle">Tickets</text>
+  <text x="306.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">👤</text>
+  <text x="306.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Account</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Wallet view. Each ticket shows its verified state. Pending issuance handles the brief window where the credential is being signed.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/verified-entry/v1/credentials?userRef={ref}</span><span class="ep-note">List the user’s credentials</span></li><li><code>GET</code> <span class="ep-path">/verified-entry/v1/credentials/{id}/status</span><span class="ep-note">Background status refresh</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-12">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-12</div>
+    <div class="screen-title">Ticket detail — QR + inspector</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Ticket</text>
+  <rect x="36" y="96" width="308" height="70" rx="10" fill="#2e2a4a" stroke="#2a3142"/>
+  <text x="56" y="124" class="wf-h4" fill="white">Flume — Palaces Tour</text>
+  <text x="56" y="144" class="wf-body" fill="#cbbeff">Wed 22 Jun · 8 PM · Hordern Pavilion</text>
+  <rect x="244" y="110" width="102" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="295.0" y="124" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+</text>
+
+  <rect x="100" y="190" width="180" height="180" rx="4" fill="white"/>
+  <rect x="116" y="206" width="148" height="148" fill="black"/>
+  <text x="190" y="290" class="wf-body" fill="white" text-anchor="middle" opacity="0.6">QR mockup</text>
+
+  <rect x="36" y="386" width="308" height="36" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="40" y="390" width="148" height="28" rx="6" fill="#7c5cff"/>
+  <text x="114" y="408" class="wf-body" fill="white" text-anchor="middle">Online (OpenID4VP)</text>
+  <text x="266" y="408" class="wf-body" fill="#99a2bb" text-anchor="middle">Offline (Claim 169)</text>
+
+  <text x="36" y="448" class="wf-label">Ticket ID</text>
+  <text x="328" y="448" class="wf-body" text-anchor="end" fill="white">TKT-2026-A7F2</text>
+  <text x="36" y="470" class="wf-label">Seat</text>
+  <text x="328" y="470" class="wf-body" text-anchor="end" fill="white">Standing · GA</text>
+  <text x="36" y="492" class="wf-label">Age claim</text>
+  <text x="328" y="492" class="wf-body" text-anchor="end" fill="#5eead4">age_at_least_18 = true</text>
+  <text x="36" y="514" class="wf-label">Issuer</text>
+  <text x="328" y="514" class="wf-body" text-anchor="end" fill="#99a2bb" font-size="11">did:web:certify.ticketverse</text>
+
+  <rect x="36" y="538" width="308" height="50" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="562" class="wf-body" fill="#cbbeff">▸  Show cryptographic inspector</text>
+  <text x="324" y="562" class="wf-body" text-anchor="end" fill="#5b6479">›</text>
+
+  <rect x="36" y="604" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="634.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Share</text>
+  <rect x="200" y="604" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="272.0" y="634.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Refund / Revoke</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Detail view with the QR code for gate presentation. The toggle switches between an OpenID4VP-shaped presentation (online) and a PixelPass Claim 169 (offline). The inspector reveals the underlying VC / SD-JWT / PixelPass payload.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span> <span class="mod-chip">PixelPass</span> <span class="mod-chip">Claim 169</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/verified-entry/v1/credentials/{id}</span><span class="ep-note">Returns sdJwt + pixelPassPayload</span></li><li><code>POST</code> <span class="ep-path">/inji-verify/openid4vp/start</span><span class="ep-note">When the gate presents an online VP request</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>QR contents differ by mode: SD-JWT for online; base45 Claim 169 envelope for offline.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-13">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-13</div>
+    <div class="screen-title">Account</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Account</text>
+  <rect x="36" y="100" width="308" height="90" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <circle cx="80" cy="148" r="28" fill="#2e2a4a" stroke="#7c5cff" stroke-width="2"/>
+  <text x="80" y="156" class="wf-emo" text-anchor="middle">👤</text>
+  <text x="124" y="138" class="wf-h4">Alex Chen</text>
+  <text x="124" y="158" class="wf-body" fill="#99a2bb">alex.chen@example.com</text>
+  <text x="124" y="176" class="wf-body" fill="#5b6479">user-87422 · 4 active tickets</text>
+
+  <text x="36" y="226" class="wf-h3">Privacy &amp; data</text>
+  <rect x="36" y="240" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="266" class="wf-body">Privacy notice &amp; DPIA</text><text x="328" y="266" class="wf-body" text-anchor="end" fill="#5b6479">›</text>
+  <rect x="36" y="292" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="318" class="wf-body">Manage consent (biometrics, age)</text><text x="328" y="318" class="wf-body" text-anchor="end" fill="#5b6479">›</text>
+  <rect x="36" y="344" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="370" class="wf-body">Delete my data</text><text x="328" y="370" class="wf-body" text-anchor="end" fill="#ff6b8a">›</text>
+
+  <text x="36" y="412" class="wf-h3">Wallet</text>
+  <rect x="36" y="426" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="452" class="wf-body">Wallet binding (this device)</text><text x="328" y="452" class="wf-body" text-anchor="end" fill="#5eead4">✓ bound</text>
+  <rect x="36" y="478" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="504" class="wf-body">Re-enroll selfie</text><text x="328" y="504" class="wf-body" text-anchor="end" fill="#5b6479">›</text>
+
+  <text x="36" y="546" class="wf-h3">Support</text>
+  <rect x="36" y="560" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="586" class="wf-body">Help &amp; contact</text><text x="328" y="586" class="wf-body" text-anchor="end" fill="#5b6479">›</text>
+  <rect x="36" y="612" width="308" height="44" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="52" y="638" class="wf-body">Log out</text>
+  <rect x="16" y="700" width="348" height="44" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="74.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">⌂</text>
+  <text x="74.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Home</text>
+  <text x="190.0" y="718" class="wf-nav" fill="#5b6479" text-anchor="middle">🎫</text>
+  <text x="190.0" y="732" class="wf-navlbl" fill="#5b6479" text-anchor="middle">Tickets</text>
+  <text x="306.0" y="718" class="wf-nav" fill="#7c5cff" text-anchor="middle">👤</text>
+  <text x="306.0" y="732" class="wf-navlbl" fill="#7c5cff" text-anchor="middle">Account</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Profile + privacy controls. The “Manage consent” entry is the lawful-basis surface for biometric processing; “Wallet binding” shows which device(s) hold credentials.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji VCI Client SDK</span> <span class="mod-chip">Mimoto</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/auth/me</span><span class="ep-note">User profile</span></li><li><code>GET</code> <span class="ep-path">/privacy/consent</span><span class="ep-note">Current consent state</span></li><li><code>GET</code> <span class="ep-path">/binding/wallet-binding</span><span class="ep-note">Bound devices</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-u-14">
+  <div class="screen-head">
+    <div class="screen-id">WF-U-14</div>
+    <div class="screen-title">Delete my data — erasure</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="44" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Delete my data</text>
+  <circle cx="190" cy="148" r="36" fill="#3b2326" stroke="#ff6b8a" stroke-width="2"/>
+  <text x="190" y="160" class="wf-h2" fill="#ff6b8a" text-anchor="middle">!</text>
+
+  <text x="190" y="218" class="wf-h3" text-anchor="middle">Erase your identity data?</text>
+  <text x="190" y="242" class="wf-body" text-anchor="middle" fill="#99a2bb">Withdraws consent and removes</text>
+  <text x="190" y="258" class="wf-body" text-anchor="middle" fill="#99a2bb">verifiable credentials from this device.</text>
+
+  <rect x="36" y="290" width="308" height="200" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="316" class="wf-h4">What we delete</text>
+  <text x="56" y="338" class="wf-body" fill="#cbbeff">• On-device credential + holder key</text>
+  <text x="56" y="356" class="wf-body" fill="#cbbeff">• Reference selfie hash</text>
+  <text x="56" y="374" class="wf-body" fill="#cbbeff">• Privacy / consent records</text>
+  <text x="56" y="400" class="wf-h4">What we keep</text>
+  <text x="56" y="422" class="wf-body" fill="#99a2bb">• Order &amp; payment records (legal duty)</text>
+  <text x="56" y="440" class="wf-body" fill="#99a2bb">• A revocation entry for the credential</text>
+  <text x="56" y="466" class="wf-body" fill="#5b6479">Active tickets will be revoked.</text>
+
+  <rect x="36" y="510" width="308" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="535.0" class="wf-ph" text-anchor="middle">Type DELETE to confirm</text>
+
+  <rect x="36" y="568" width="144" height="52" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="599.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Cancel</text>
+  <rect x="200" y="568" width="144" height="52" rx="9" fill="#ff6b8a"/>
+  <text x="272" y="600" class="wf-btn" fill="white" text-anchor="middle">Delete &amp; revoke</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Right-to-be-forgotten flow. Triggers a server-side erasure plus revocation of any active credentials and a clear summary of what is removed vs. retained for legal duty.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify (revocation)</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/privacy/erase</span><span class="ep-note">Erasure request (typed DELETE confirmation)</span></li><li><code>POST</code> <span class="ep-path">/verified-entry/v1/credentials/{id}/revoke</span><span class="ep-note">Revoke each active credential</span></li><li><code>POST</code> <span class="ep-path">/privacy/consent/withdraw</span><span class="ep-note">Withdraw consent record</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Erasure publishes to the W3C status list so the revocation is visible to the gate.</div></div>
+    </div>
+  </div>
+</div>
+
+    </section>
+
+    <!-- GATE -->
+    <section id="gate-app">
+      <h2>Gate operator (kiosk)</h2>
+      <p class="muted">The face-recognition kiosk at the venue gate. Built to work the same online and offline.</p>
+      
+<div class="screen" id="wf-g-01">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-01</div>
+    <div class="screen-title">Operator login — start shift</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="58" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Operator Console</text><text x="36" y="84" class="wf-sub">Sign in to start your shift at the door.</text>
+
+  <rect x="116" y="116" width="148" height="148" rx="20" fill="#2e2a4a"/>
+  <text x="190" y="212" class="wf-emo" text-anchor="middle">🛡</text>
+  <text x="190" y="230" class="wf-body" fill="#cbbeff" text-anchor="middle">Gate scanner</text>
+
+  <text x="36" y="298" class="wf-label">Operator email</text>
+  <rect x="36" y="308" width="308" height="44" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="335.0" class="wf-ph" text-anchor="middle">operator@prism.demo</text>
+  <text x="36" y="376" class="wf-label">Password</text>
+  <rect x="36" y="386" width="308" height="44" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="413.0" class="wf-ph" text-anchor="middle"></text>
+
+  <rect x="36" y="454" width="308" height="52" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="485.0" class="wf-btn" fill="white" text-anchor="middle">Start shift</text>
+  <text x="190" y="540" class="wf-body" fill="#5b6479" text-anchor="middle">Tier 3 · Operator-only access</text>
+  <text x="190" y="556" class="wf-body" fill="#5b6479" text-anchor="middle">Device must be enrolled to a venue.</text>
+
+  <rect x="36" y="596" width="308" height="76" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="620" class="wf-body" fill="#5eead4">●  Online — connected to verify svc</text>
+  <text x="56" y="640" class="wf-body" fill="#99a2bb">Issuer JWKS: refreshed 3 min ago</text>
+  <text x="56" y="658" class="wf-body" fill="#99a2bb">Status list: 14:02 UTC</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Gate kiosk login. The screen also surfaces health: connection to the verify service and the freshness of the issuer JWKS / status list — both critical for the offline path.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/operator/login</span><span class="ep-note">Tier-3 operator authentication</span></li><li><code>GET</code> <span class="ep-path">/inji-verify/health</span><span class="ep-note">Verify-service health</span></li><li><code>GET</code> <span class="ep-path">/jwks/freshness</span><span class="ep-note">Last JWKS + status-list refresh</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Gate devices are device-pinned: the operator must sign in on an enrolled device.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-02">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-02</div>
+    <div class="screen-title">Gate scanner — idle</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="64" fill="#1d2230"/>
+  <text x="36" y="56" class="wf-h2">Gate 4 · East entrance</text>
+  <text x="36" y="74" class="wf-body" fill="#99a2bb">Flume — Palaces Tour · 22 Jun · 8 PM</text>
+  <rect x="280" y="36" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="310.0" y="50" class="wf-chip" fill="#5eead4" text-anchor="middle">ONLINE</text>
+
+  <rect x="36" y="110" width="308" height="364" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <rect x="80" y="160" width="220" height="220" rx="8" fill="none" stroke="#7c5cff" stroke-width="3" stroke-dasharray="14 10"/>
+  <text x="190" y="278" class="wf-emo" text-anchor="middle">📷</text>
+  <text x="190" y="338" class="wf-h3" text-anchor="middle" fill="#cbbeff">Hold ticket QR in frame</text>
+  <text x="190" y="360" class="wf-body" text-anchor="middle" fill="#5b6479">or beam over BLE</text>
+
+  <text x="36" y="510" class="wf-h3">Today</text>
+  <rect x="36" y="522" width="148" height="60" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="110" y="546" class="wf-h2" text-anchor="middle" fill="#5eead4">187</text><text x="110" y="566" class="wf-body" text-anchor="middle">admitted</text>
+  <rect x="196" y="522" width="148" height="60" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="270" y="546" class="wf-h2" text-anchor="middle" fill="#ff6b8a">3</text><text x="270" y="566" class="wf-body" text-anchor="middle">denied</text>
+
+  <rect x="36" y="598" width="144" height="44" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="625.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Manual override</text>
+  <rect x="200" y="598" width="144" height="44" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="272.0" y="625.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">End shift</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Ready-to-scan state at a venue gate. Shows the event the gate is bound to, the live counters, and quick access to manual override.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span> <span class="mod-chip">PixelPass</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>WS</code> <span class="ep-path">/operator/ws</span><span class="ep-note">Live counters & events</span></li><li><code>GET</code> <span class="ep-path">/operator/gate/state</span><span class="ep-note">Resume on reconnect</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-03">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-03</div>
+    <div class="screen-title">Verifying — three-step check</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="48" fill="#1d2230"/>
+  <text x="36" y="54" class="wf-h3">Verifying…</text>
+  <rect x="280" y="36" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="310.0" y="50" class="wf-chip" fill="#5eead4" text-anchor="middle">ONLINE</text>
+
+  <rect x="36" y="90" width="308" height="320" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <rect x="76" y="120" width="232" height="232" rx="10" fill="none" stroke="#5eead4" stroke-width="3"/>
+  <text x="190" y="252" class="wf-emo" text-anchor="middle">👤</text>
+
+  <circle cx="190" cy="450" r="22" fill="none" stroke="#7c5cff" stroke-width="3" stroke-dasharray="40 60" transform="rotate(-90 190 450)"/>
+  <text x="190" y="500" class="wf-body" text-anchor="middle" fill="#cbbeff">Step 1 / 3 — Signature check</text>
+
+  <rect x="36" y="528" width="308" height="152" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="554" class="wf-body" fill="#5eead4">✓  Issuer key matches (did:web:certify…)</text>
+  <text x="56" y="574" class="wf-body" fill="#5eead4">✓  Signature valid</text>
+  <text x="56" y="594" class="wf-body" fill="#5eead4">✓  Not expired</text>
+  <text x="56" y="614" class="wf-body" fill="#7c5cff">▶  Checking age_at_least_18 = true</text>
+  <text x="56" y="634" class="wf-body" fill="#5b6479">○  Face match (live vs. credential)</text>
+  <text x="56" y="654" class="wf-body" fill="#5b6479">○  Revocation status (W3C status list)</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>The three substeps the gate runs: cryptographic signature, claim check (age etc.), then 1:1 face match. The same code path runs online and offline; the difference is the status-list lookup.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span> <span class="mod-chip">PixelPass</span> <span class="mod-chip">TF.js face match</span> <span class="mod-chip">Claim 169</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/inji-verify/openid4vp/respond</span><span class="ep-note">Online — verify the presented VP</span></li><li><code>LOCAL</code> <span class="ep-path">PixelPass.decode() / verifyJwsLocal()</span><span class="ep-note">Offline — verifies signature against the pinned JWKS</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-04">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-04</div>
+    <div class="screen-title">Admit — pass</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="240" rx="0" fill="#1f3a32"/>
+  <circle cx="190" cy="140" r="56" fill="none" stroke="#5eead4" stroke-width="5"/>
+  <path d="M160 144 L184 168 L222 124" stroke="#5eead4" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="190" y="232" class="wf-h1" fill="white" text-anchor="middle">ADMIT</text>
+
+  <rect x="36" y="294" width="308" height="100" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <rect x="50" y="306" width="76" height="76" rx="8" fill="#2a3142"/>
+  <text x="88" y="350" class="wf-emo" text-anchor="middle">👤</text>
+  <text x="140" y="324" class="wf-h4">Alex Chen</text>
+  <text x="140" y="346" class="wf-body" fill="#99a2bb">TKT-2026-A7F2</text>
+  <text x="140" y="364" class="wf-body" fill="#99a2bb">Standing · GA</text>
+  <rect x="140" y="372" width="228" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="254.0" y="386" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+ · age_at_least_18</text>
+
+  <text x="36" y="424" class="wf-h3">Check-time evidence</text>
+  <rect x="36" y="436" width="308" height="156" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="460" class="wf-body" fill="#cbbeff">Signature ✓</text>
+  <text x="56" y="480" class="wf-body" fill="#cbbeff">Validity ✓ (until 23 Jun 23:59)</text>
+  <text x="56" y="500" class="wf-body" fill="#cbbeff">Face match score 0.91 (≥ 0.70)</text>
+  <text x="56" y="520" class="wf-body" fill="#cbbeff">age_at_least_18 ✓</text>
+  <text x="56" y="540" class="wf-body" fill="#cbbeff">Status list: ACTIVE</text>
+  <text x="56" y="560" class="wf-body" fill="#5b6479">decision_ms = 1183 (target ≤ 2000)</text>
+
+  <rect x="36" y="608" width="308" height="50" rx="9" fill="#7c5cff"/>
+  <text x="190.0" y="638.0" class="wf-btn" fill="white" text-anchor="middle">Next attendee  →</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Successful entry. Shows the credential photo (not the live capture), the score, the claim check and the decision time. All evidence is captured into the audit log.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/operator/admit</span><span class="ep-note">Persist the admit decision + evidence</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-05">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-05</div>
+    <div class="screen-title">Deny — face mismatch</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="240" rx="0" fill="#3b2326"/>
+  <circle cx="190" cy="140" r="56" fill="none" stroke="#ff6b8a" stroke-width="5"/>
+  <line x1="160" y1="120" x2="220" y2="160" stroke="#ff6b8a" stroke-width="7" stroke-linecap="round"/>
+  <line x1="220" y1="120" x2="160" y2="160" stroke="#ff6b8a" stroke-width="7" stroke-linecap="round"/>
+  <text x="190" y="232" class="wf-h1" fill="white" text-anchor="middle">DENY</text>
+
+  <rect x="36" y="294" width="308" height="90" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="320" class="wf-h4" fill="#ff6b8a">FACE_MISMATCH</text>
+  <text x="56" y="342" class="wf-body" fill="#cbbeff">Score 0.41 — below 0.70 threshold.</text>
+  <text x="56" y="362" class="wf-body" fill="#cbbeff">Signature valid; not a forgery, but person ≠ holder.</text>
+
+  <text x="36" y="414" class="wf-h3">What to do</text>
+  <rect x="36" y="426" width="308" height="142" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="450" class="wf-body" fill="#cbbeff">1.  Ask attendee to remove sunglasses / cap</text>
+  <text x="56" y="470" class="wf-body" fill="#cbbeff">2.  Try again — Retry scan</text>
+  <text x="56" y="490" class="wf-body" fill="#cbbeff">3.  If still fails, supervisor override (logged)</text>
+  <text x="56" y="510" class="wf-body" fill="#99a2bb">Attendees with biometric concerns can</text>
+  <text x="56" y="528" class="wf-body" fill="#99a2bb">use the assisted-entry counter (gate 2).</text>
+
+  <rect x="36" y="590" width="100" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="86.0" y="620.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Retry</text>
+  <rect x="146" y="590" width="100" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="196.0" y="620.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Override</text>
+  <rect x="256" y="590" width="88" height="50" rx="9" fill="#ff6b8a"/>
+  <text x="300" y="620" class="wf-btn" fill="white" text-anchor="middle">Deny</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Failure path with a clear reason code and operator guidance. The deny screen avoids any biometric specifics on screen for the public-facing area.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Verify</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/operator/deny</span><span class="ep-note">Persist denial with reason code</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Reason codes: FACE_MISMATCH · EXPIRED · REVOKED · UNDER_18 · SIGNATURE_INVALID.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-06">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-06</div>
+    <div class="screen-title">Manual override</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="58" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">Manual override</text><text x="36" y="84" class="wf-sub">Supervisor approval required. Action is logged.</text>
+  <rect x="36" y="116" width="67" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="69.5" y="130" class="wf-chip" fill="#ffb86b" text-anchor="middle">Audited</text>
+
+  <rect x="36" y="152" width="308" height="90" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="178" class="wf-h4">Attendee</text>
+  <text x="56" y="200" class="wf-body" fill="#cbbeff">Alex Chen · TKT-2026-A7F2</text>
+  <text x="56" y="220" class="wf-body" fill="#99a2bb">Signature ✓ · Face mismatch 0.41</text>
+
+  <text x="36" y="266" class="wf-label">Supervisor PIN</text>
+  <rect x="36" y="276" width="308" height="44" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="190.0" y="303.0" class="wf-ph" text-anchor="middle">•••• ••</text>
+
+  <text x="36" y="346" class="wf-label">Reason</text>
+  <rect x="36" y="356" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/><text x="52" y="382" class="wf-body">Identity confirmed visually (1)</text>
+  <rect x="36" y="404" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/><text x="52" y="430" class="wf-body">Equipment issue, lighting (2)</text>
+  <rect x="36" y="452" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/><text x="52" y="478" class="wf-body">Accessibility / biometric exception (3)</text>
+  <rect x="36" y="500" width="308" height="40" rx="10" fill="#161b27" stroke="#2a3142"/><text x="52" y="526" class="wf-body">Other — comment</text>
+
+  <rect x="36" y="560" width="144" height="52" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="591.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Cancel</text>
+  <rect x="200" y="560" width="144" height="52" rx="9" fill="#7c5cff"/>
+  <text x="272.0" y="591.0" class="wf-btn" fill="white" text-anchor="middle">Admit (override)</text>
+  <text x="190" y="650" class="wf-body" fill="#5b6479" text-anchor="middle">An audit-log entry is created with operator,</text>
+  <text x="190" y="666" class="wf-body" fill="#5b6479" text-anchor="middle">supervisor, reason and the credential ID.</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Supervised override path required by FR-33. A supervisor PIN, a typed reason and the operator/supervisor identifiers are all captured into the immutable audit log.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">—</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/operator/override</span><span class="ep-note">Override entry — operator, supervisor, reason, credential ID</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Overrides are rate-limited and reported in the daily shift summary.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-07">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-07</div>
+    <div class="screen-title">Offline-mode banner</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="24" width="348" height="48" fill="#3b2326"/>
+  <text x="36" y="54" class="wf-h3" fill="white">OFFLINE MODE</text>
+  <rect x="248" y="36" width="88" height="20" rx="10" fill="#ff6b8a22" stroke="#ff6b8a"/>
+  <text x="292.0" y="50" class="wf-chip" fill="#ff6b8a" text-anchor="middle">no network</text>
+
+  <rect x="36" y="90" width="308" height="360" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <rect x="80" y="120" width="220" height="220" rx="8" fill="none" stroke="#ff6b8a" stroke-width="3" stroke-dasharray="14 10"/>
+  <text x="190" y="248" class="wf-emo" text-anchor="middle">📷</text>
+  <text x="190" y="308" class="wf-h3" text-anchor="middle" fill="#cbbeff">Verifying entirely on this device</text>
+  <text x="190" y="330" class="wf-body" text-anchor="middle" fill="#99a2bb">PixelPass · pre-loaded JWKS · TFLite face match</text>
+
+  <rect x="36" y="462" width="308" height="100" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="488" class="wf-body" fill="#cbbeff">JWKS pre-loaded — 22 Jun 06:00</text>
+  <text x="56" y="508" class="wf-body" fill="#cbbeff">Status list cached — 22 Jun 06:00</text>
+  <text x="56" y="528" class="wf-body" fill="#ffb86b">Same-day revocations may be missed</text>
+  <text x="56" y="546" class="wf-body" fill="#99a2bb">Short-lived credentials (event + 24h)</text>
+
+  <rect x="36" y="578" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="608.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Retry sync</text>
+  <rect x="200" y="578" width="144" height="50" rx="9" fill="#7c5cff"/>
+  <text x="272.0" y="608.0" class="wf-btn" fill="white" text-anchor="middle">Continue offline</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>When connectivity is lost, the gate continues to verify locally. The banner makes it visible to staff and lists the freshness of the cached trust artefacts.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">PixelPass</span> <span class="mod-chip">Claim 169</span> <span class="mod-chip">TF.js face match</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>LOCAL</code> <span class="ep-path">decode + verify + match (no network)</span><span class="ep-note">All checks run on the device</span></li><li><code>LOCAL</code> <span class="ep-path">status-list cache lookup</span><span class="ep-note">Cached W3C list (daily refresh)</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>“Same-day revocations may be missed” warning — see DPIA risk P-5 and BRD risk BRK-5.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="wf-g-08">
+  <div class="screen-head">
+    <div class="screen-id">WF-G-08</div>
+    <div class="screen-title">End-of-shift summary</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf phone" viewBox="0 0 380 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="374" height="754" rx="38" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="16" y="24" width="348" height="720" rx="22" fill="#11151f"/>
+  <rect x="140" y="14" width="100" height="20" rx="10" fill="#0b0e17"/>
+  <text x="36" y="20" class="wf-status">9:41</text>
+  <text x="332" y="20" class="wf-status" text-anchor="end">●●●  ▮▮</text>
+  
+  <rect x="16" y="40" width="348" height="58" fill="#1d2230"/>
+  <text x="36" y="64" class="wf-h2">End of shift</text><text x="36" y="84" class="wf-sub">Gate 4 · East entrance</text>
+
+  <rect x="36" y="116" width="308" height="96" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="56" y="140" class="wf-body" fill="#99a2bb">Shift</text>
+  <text x="56" y="162" class="wf-h4">22 Jun · 18:00 — 23:30</text>
+  <text x="56" y="184" class="wf-body" fill="#99a2bb">Operator: op_204 (Sara N.)</text>
+  <text x="56" y="200" class="wf-body" fill="#99a2bb">Supervisor: sup_017 (Joe K.)</text>
+
+  <text x="36" y="240" class="wf-h3">Stats</text>
+  <rect x="36" y="254" width="148" height="76" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="110" y="288" class="wf-h2" text-anchor="middle" fill="#5eead4">412</text><text x="110" y="312" class="wf-body" text-anchor="middle">admitted</text>
+  <rect x="196" y="254" width="148" height="76" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="270" y="288" class="wf-h2" text-anchor="middle" fill="#ff6b8a">9</text><text x="270" y="312" class="wf-body" text-anchor="middle">denied</text>
+  <rect x="36" y="344" width="148" height="76" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="110" y="378" class="wf-h2" text-anchor="middle" fill="#ffb86b">3</text><text x="110" y="402" class="wf-body" text-anchor="middle">overrides</text>
+  <rect x="196" y="344" width="148" height="76" rx="10" fill="#161b27" stroke="#2a3142"/> <text x="270" y="378" class="wf-h2" text-anchor="middle" fill="#cbbeff">1.3s</text><text x="270" y="402" class="wf-body" text-anchor="middle">median check</text>
+
+  <text x="36" y="450" class="wf-h3">Denials by reason</text>
+  <rect x="36" y="462" width="308" height="130" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="56" y="486" class="wf-body">FACE_MISMATCH</text><text x="324" y="486" class="wf-body" text-anchor="end" fill="#ff6b8a">5</text>
+  <text x="56" y="506" class="wf-body">EXPIRED</text><text x="324" y="506" class="wf-body" text-anchor="end" fill="#ffb86b">2</text>
+  <text x="56" y="526" class="wf-body">REVOKED</text><text x="324" y="526" class="wf-body" text-anchor="end" fill="#ff6b8a">1</text>
+  <text x="56" y="546" class="wf-body">UNDER_18</text><text x="324" y="546" class="wf-body" text-anchor="end" fill="#ffb86b">1</text>
+
+  <rect x="36" y="610" width="144" height="50" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="108.0" y="640.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Export CSV</text>
+  <rect x="200" y="610" width="144" height="50" rx="9" fill="#7c5cff"/>
+  <text x="272.0" y="640.0" class="wf-btn" fill="white" text-anchor="middle">Close shift</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>End-of-shift report for the operator. Stats and denial-reason breakdown also drive the admin Dashboard and audit log.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">—</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/operator/shift/close</span><span class="ep-note">Close the shift record</span></li><li><code>GET</code> <span class="ep-path">/operator/shift/{id}/export.csv</span><span class="ep-note">Audit-ready CSV</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin-app">
+      <h2>Admin console</h2>
+      <p class="muted">Operations and compliance surface. Used by support, ops, and the privacy / compliance team.</p>
+      
+<div class="screen desk" id="wf-a-01">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-01</div>
+    <div class="screen-title">Admin · Dashboard</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <line x1="22" y1="78" x2="200" y2="78" stroke="#2a3142"/>
+  <rect x="14" y="78" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="100" class="wf-side" fill="#cbbeff">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Dashboard</text>
+  <text x="248" y="84" class="wf-body" fill="#99a2bb">Live — last 60 min · Flume — Palaces Tour</text>
+  <rect x="1080" y="50" width="193" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="1176.5" y="64" class="wf-chip" fill="#5eead4" text-anchor="middle">Online · all svcs healthy</text>
+
+  <!-- KPI cards -->
+  <rect x="240" y="110" width="220" height="96" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="258" y="134" class="wf-body" fill="#99a2bb">Issued today</text>
+  <text x="258" y="170" class="wf-h1" fill="#5eead4">9,184</text>
+  <text x="258" y="192" class="wf-body" fill="#5b6479">+312 last hr</text>
+  <rect x="484" y="110" width="220" height="96" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="502" y="134" class="wf-body" fill="#99a2bb">Admitted (live)</text>
+  <text x="502" y="170" class="wf-h1" fill="#7c5cff">6,412</text>
+  <text x="502" y="192" class="wf-body" fill="#5b6479">70% · gates 1-6</text>
+  <rect x="728" y="110" width="220" height="96" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="746" y="134" class="wf-body" fill="#99a2bb">Denied</text>
+  <text x="746" y="170" class="wf-h1" fill="#ff6b8a">37</text>
+  <text x="746" y="192" class="wf-body" fill="#5b6479">0.6% · within target</text>
+  <rect x="972" y="110" width="220" height="96" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="990" y="134" class="wf-body" fill="#99a2bb">Median decision</text>
+  <text x="990" y="170" class="wf-h1" fill="#cbbeff">1.3 s</text>
+  <text x="990" y="192" class="wf-body" fill="#5b6479">P95: 1.9 s · ≤ 2.0 s</text>
+
+  <!-- Chart -->
+  <rect x="240" y="226" width="488" height="244" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="260" y="252" class="wf-h3">Admissions vs. time</text>
+  <text x="260" y="268" class="wf-body" fill="#5b6479">last 4 hours · per gate</text>
+  <polyline points="260,420 290,400 320,380 360,340 410,300 460,260 520,250 580,260 640,290 700,330" fill="none" stroke="#7c5cff" stroke-width="2"/>
+  <polyline points="260,440 290,430 320,420 360,400 410,370 460,340 520,330 580,340 640,360 700,400" fill="none" stroke="#5eead4" stroke-width="2"/>
+  <line x1="260" y1="450" x2="700" y2="450" stroke="#2a3142"/>
+  <text x="260" y="464" class="wf-tick">18:00</text><text x="380" y="464" class="wf-tick">19:00</text>
+  <text x="500" y="464" class="wf-tick">20:00</text><text x="620" y="464" class="wf-tick">21:00</text>
+
+  <rect x="744" y="226" width="442" height="244" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="764" y="252" class="wf-h3">Gates · live throughput</text>
+  <text x="764" y="292" class="wf-body">G1 · North</text>
+  <rect x="874" y="280" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="280" width="211" height="14" rx="7" fill="#5eead4"/>
+  <text x="1124" y="292" class="wf-body" text-anchor="end" fill="#5eead4">88%</text>
+  <text x="764" y="322" class="wf-body">G2 · NE</text>
+  <rect x="874" y="310" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="310" width="182" height="14" rx="7" fill="#5eead4"/>
+  <text x="1124" y="322" class="wf-body" text-anchor="end" fill="#5eead4">76%</text>
+  <text x="764" y="352" class="wf-body">G3 · East</text>
+  <rect x="874" y="340" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="340" width="220" height="14" rx="7" fill="#5eead4"/>
+  <text x="1124" y="352" class="wf-body" text-anchor="end" fill="#5eead4">92%</text>
+  <text x="764" y="382" class="wf-body">G4 · East</text>
+  <rect x="874" y="370" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="370" width="225" height="14" rx="7" fill="#5eead4"/>
+  <text x="1124" y="382" class="wf-body" text-anchor="end" fill="#5eead4">94%</text>
+  <text x="764" y="412" class="wf-body">G5 · SE</text>
+  <rect x="874" y="400" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="400" width="132" height="14" rx="7" fill="#ffb86b"/>
+  <text x="1124" y="412" class="wf-body" text-anchor="end" fill="#ffb86b">55%</text>
+  <text x="764" y="442" class="wf-body">G6 · South</text>
+  <rect x="874" y="430" width="240" height="14" rx="7" fill="#2a3142"/>
+  <rect x="874" y="430" width="48" height="14" rx="7" fill="#ff6b8a"/>
+  <text x="1124" y="442" class="wf-body" text-anchor="end" fill="#ff6b8a">20%</text>
+
+  <rect x="240" y="484" width="946" height="250" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="260" y="510" class="wf-h3">Issuance over the last hour</text>
+  <text x="260" y="528" class="wf-body" fill="#99a2bb">Issuance · revoked · pending</text>
+  <!-- Bars -->
+  <rect x="260" y="542" width="12" height="38" rx="2" fill="#5eead4"/><rect x="300" y="544" width="12" height="60" rx="2" fill="#5eead4"/><rect x="340" y="544" width="12" height="80" rx="2" fill="#5eead4"/>
+  <rect x="380" y="554" width="12" height="110" rx="2" fill="#5eead4"/><rect x="420" y="562" width="12" height="140" rx="2" fill="#5eead4"/><rect x="460" y="552" width="12" height="130" rx="2" fill="#5eead4"/>
+  <rect x="500" y="552" width="12" height="120" rx="2" fill="#5eead4"/><rect x="540" y="556" width="12" height="100" rx="2" fill="#5eead4"/><rect x="580" y="546" width="12" height="78" rx="2" fill="#5eead4"/>
+  <rect x="620" y="546" width="12" height="64" rx="2" fill="#5eead4"/><rect x="660" y="544" width="12" height="56" rx="2" fill="#5eead4"/><rect x="700" y="544" width="12" height="36" rx="2" fill="#5eead4"/>
+  <line x1="260" y1="688" x2="1170" y2="688" stroke="#2a3142"/>
+  <text x="260" y="708" class="wf-tick">19:00</text><text x="500" y="708" class="wf-tick">19:30</text>
+  <text x="800" y="708" class="wf-tick">20:00</text><text x="1100" y="708" class="wf-tick">peak</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Live ops dashboard for an event in progress. KPIs cover the entry path: issuance rate, admitted, denied, median decision time. Throughput per gate flags hot/cold lanes.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify</span> <span class="mod-chip">Inji Verify</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/dashboard/{event}</span><span class="ep-note">Aggregated counters</span></li><li><code>WS</code> <span class="ep-path">/admin/ws/events</span><span class="ep-note">Live stream — credential.issued / presentation.* topics</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>All numbers derive from the event-bus topics emitted by the platform.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-02">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-02</div>
+    <div class="screen-title">Admin · Events</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <line x1="22" y1="78" x2="200" y2="78" stroke="#2a3142"/>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <rect x="14" y="116" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="138" class="wf-side" fill="#cbbeff">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Events</text>
+  <rect x="900" y="50" width="220" height="28" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="1010.0" y="69.0" class="wf-ph" text-anchor="middle">🔎  search events</text>
+  <rect x="1136" y="50" width="46" height="28" rx="6" fill="#7c5cff"/>
+  <text x="1159" y="68" class="wf-btn" fill="white" text-anchor="middle">+ New</text>
+
+  <rect x="240" y="110" width="946" height="624" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="248" y="132" class="wf-th">Event</text>
+  <text x="640" y="132" class="wf-th">Date / venue</text>
+  <text x="860" y="132" class="wf-th">Issued</text>
+  <text x="940" y="132" class="wf-th">Denied</text>
+  <text x="1020" y="132" class="wf-th">Deny %</text>
+  <text x="1100" y="132" class="wf-th">Status</text>
+  <line x1="240" y1="144" x2="1186" y2="144" stroke="#2a3142"/>
+  <text x="248" y="170" class="wf-body">Flume — Palaces Tour</text>
+  <text x="640" y="170" class="wf-body" fill="#99a2bb">22 Jun 2026 · Hordern</text>
+  <text x="860" y="170" class="wf-body">8,420</text>
+  <text x="940" y="170" class="wf-body" fill="#ff6b8a">188</text>
+  <text x="1020" y="170" class="wf-body">0.1%</text>
+  <rect x="1090" y="156" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="1120.0" y="170" class="wf-chip" fill="#5eead4" text-anchor="middle">Live</text>
+  <line x1="240" y1="184" x2="1186" y2="184" stroke="#1d2230"/>
+  <text x="248" y="210" class="wf-body">World Cup QF — AUS vs ARG</text>
+  <text x="640" y="210" class="wf-body" fill="#99a2bb">4 Jul 2026 · Marvel</text>
+  <text x="860" y="210" class="wf-body">0</text>
+  <text x="940" y="210" class="wf-body" fill="#ff6b8a">0</text>
+  <text x="1020" y="210" class="wf-body">—</text>
+  <rect x="1090" y="196" width="74" height="20" rx="10" fill="#cbbeff22" stroke="#cbbeff"/>
+  <text x="1127.0" y="210" class="wf-chip" fill="#cbbeff" text-anchor="middle">Pre-sale</text>
+  <line x1="240" y1="224" x2="1186" y2="224" stroke="#1d2230"/>
+  <text x="248" y="250" class="wf-body">Future Classic Sounds</text>
+  <text x="640" y="250" class="wf-body" fill="#99a2bb">14 Nov 2026 · Centennial</text>
+  <text x="860" y="250" class="wf-body">0</text>
+  <text x="940" y="250" class="wf-body" fill="#ff6b8a">0</text>
+  <text x="1020" y="250" class="wf-body">—</text>
+  <rect x="1090" y="236" width="60" height="20" rx="10" fill="#5b647922" stroke="#5b6479"/>
+  <text x="1120.0" y="250" class="wf-chip" fill="#5b6479" text-anchor="middle">Draft</text>
+  <line x1="240" y1="264" x2="1186" y2="264" stroke="#1d2230"/>
+  <text x="248" y="290" class="wf-body">Comedy Roast Battle</text>
+  <text x="640" y="290" class="wf-body" fill="#99a2bb">30 May 2026 · Forum</text>
+  <text x="860" y="290" class="wf-body">1,890</text>
+  <text x="940" y="290" class="wf-body" fill="#ff6b8a">12</text>
+  <text x="1020" y="290" class="wf-body">0.6%</text>
+  <rect x="1090" y="276" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="1120.0" y="290" class="wf-chip" fill="#5eead4" text-anchor="middle">Live</text>
+  <line x1="240" y1="304" x2="1186" y2="304" stroke="#1d2230"/>
+  <text x="248" y="330" class="wf-body">Tame Impala — Anniversary</text>
+  <text x="640" y="330" class="wf-body" fill="#99a2bb">8 Aug 2026 · Rod Laver</text>
+  <text x="860" y="330" class="wf-body">4,302</text>
+  <text x="940" y="330" class="wf-body" fill="#ff6b8a">8</text>
+  <text x="1020" y="330" class="wf-body">0.2%</text>
+  <rect x="1090" y="316" width="67" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="1123.5" y="330" class="wf-chip" fill="#ffb86b" text-anchor="middle">Selling</text>
+  <line x1="240" y1="344" x2="1186" y2="344" stroke="#1d2230"/>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Event catalogue management. Each row shows live issued / denied counts so operations can spot anomalies quickly.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Verified-Entry API</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/events</span><span class="ep-note">Event list with rollups</span></li><li><code>POST</code> <span class="ep-path">/admin/events</span><span class="ep-note">Create a new event</span></li></ul></div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-03">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-03</div>
+    <div class="screen-title">Admin · Credential detail</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <rect x="14" y="154" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="176" class="wf-side" fill="#cbbeff">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Credential · vc_01HX8WJK4M5N</text>
+  <rect x="1010" y="50" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="1040.0" y="64" class="wf-chip" fill="#5eead4" text-anchor="middle">ACTIVE</text>
+  <rect x="1098" y="50" width="102" height="20" rx="10" fill="#7c5cff22" stroke="#7c5cff"/>
+  <text x="1149.0" y="64" class="wf-chip" fill="#cbbeff" text-anchor="middle">Verified 18+</text>
+
+  <rect x="240" y="110" width="600" height="624" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="262" y="138" class="wf-h3">Issuance trace</text>
+  <circle cx="262" cy="162" r="4" fill="#cbbeff"/>
+  <text x="280" y="168" class="wf-body">Order created</text>
+  <text x="280" y="180" class="wf-body" fill="#5b6479">ord_zzzsumrvz7</text>
+  <text x="822" y="168" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:02</text>
+  <circle cx="262" cy="192" r="4" fill="#cbbeff"/>
+  <text x="280" y="198" class="wf-body">Selfie captured</text>
+  <text x="280" y="210" class="wf-body" fill="#5b6479">sha-256:r4Yk2j8…</text>
+  <text x="822" y="198" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:11</text>
+  <circle cx="262" cy="222" r="4" fill="#cbbeff"/>
+  <text x="280" y="228" class="wf-body">ID scanned + OCR → DOB 1996-04-12</text>
+  <text x="280" y="240" class="wf-body" fill="#5b6479">(transient)</text>
+  <text x="822" y="228" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:18</text>
+  <circle cx="262" cy="252" r="4" fill="#cbbeff"/>
+  <text x="280" y="258" class="wf-body">1:1 face match</text>
+  <text x="280" y="270" class="wf-body" fill="#5b6479">score 0.93</text>
+  <text x="822" y="258" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:21</text>
+  <circle cx="262" cy="282" r="4" fill="#cbbeff"/>
+  <text x="280" y="288" class="wf-body">Age computed → age_at_least_18 = true</text>
+  <text x="280" y="300" class="wf-body" fill="#5b6479">(transient)</text>
+  <text x="822" y="288" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:22</text>
+  <circle cx="262" cy="312" r="4" fill="#5eead4"/>
+  <text x="280" y="318" class="wf-body">Source ID + DOB DELETED</text>
+  <text x="280" y="330" class="wf-body" fill="#5b6479">verified</text>
+  <text x="822" y="318" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:23</text>
+  <circle cx="262" cy="342" r="4" fill="#cbbeff"/>
+  <text x="280" y="348" class="wf-body">VC signed (Inji Certify)</text>
+  <text x="280" y="360" class="wf-body" fill="#5b6479">kid event-issuer-2026-ed25519</text>
+  <text x="822" y="348" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:25</text>
+  <circle cx="262" cy="372" r="4" fill="#cbbeff"/>
+  <text x="280" y="378" class="wf-body">Credential offer pushed (Mimoto)</text>
+  <text x="280" y="390" class="wf-body" fill="#5b6479">openid-credential-offer://…</text>
+  <text x="822" y="378" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:26</text>
+  <circle cx="262" cy="402" r="4" fill="#cbbeff"/>
+  <text x="280" y="408" class="wf-body">Downloaded to device enclave</text>
+  <text x="280" y="420" class="wf-body" fill="#5b6479">device dev_8412</text>
+  <text x="822" y="408" class="wf-body" text-anchor="end" fill="#99a2bb">20:14:31</text>
+
+  <text x="262" y="450" class="wf-h3">Schema preview (SD-JWT)</text>
+  <rect x="262" y="462" width="556" height="252" rx="10" fill="#0d111b" stroke="#2a3142"/>
+  <text x="278" y="488" class="wf-code">{</text>
+  <text x="294" y="506" class="wf-code">"iss":  "did:web:certify.ticketverse",</text>
+  <text x="294" y="524" class="wf-code">"vct":  "EventTicketCredential",</text>
+  <text x="294" y="542" class="wf-code">"sub":  "did:jwk:eyJrdHkiOiJPS1AiLCJj…",</text>
+  <text x="294" y="560" class="wf-code">"ticket_id": "TKT-2026-A7F2",</text>
+  <text x="294" y="578" class="wf-code">"age_at_least_18": true,</text>
+  <text x="294" y="596" class="wf-code">"photo_hash": "sha256-base64:r4Y…",</text>
+  <text x="294" y="614" class="wf-code">"iat": 1750624465,</text>
+  <text x="294" y="632" class="wf-code">"exp": 1750796399,</text>
+  <text x="294" y="650" class="wf-code">"_sd": ["X9yH3…_t8", "p1Lr2…_aQ"]</text>
+  <text x="278" y="668" class="wf-code">}</text>
+  <text x="278" y="694" class="wf-code" fill="#5b6479">~&lt;disclosure1&gt;~&lt;disclosure2&gt;~</text>
+
+  <rect x="856" y="110" width="330" height="624" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="876" y="138" class="wf-h3">Actions</text>
+  <rect x="876" y="156" width="290" height="40" rx="8" fill="#ff6b8a22" stroke="#ff6b8a"/>
+  <text x="891" y="180" class="wf-body" fill="#ff6b8a">⛔  Revoke credential</text>
+  <rect x="876" y="208" width="290" height="40" rx="8" fill="none" stroke="#3a4258"/>
+  <text x="891" y="232" class="wf-body">Re-issue (new device)</text>
+  <rect x="876" y="260" width="290" height="40" rx="8" fill="none" stroke="#3a4258"/>
+  <text x="891" y="284" class="wf-body">Inspect raw JWS</text>
+
+  <text x="876" y="334" class="wf-h3">Holder</text>
+  <text x="876" y="356" class="wf-body" fill="#99a2bb">Alex Chen · user-87422</text>
+  <text x="876" y="374" class="wf-body" fill="#99a2bb">alex.chen@example.com</text>
+  <text x="876" y="392" class="wf-body" fill="#99a2bb">Bound device · dev_8412 (iPhone)</text>
+
+  <text x="876" y="436" class="wf-h3">Event</text>
+  <text x="876" y="458" class="wf-body" fill="#99a2bb">Flume — Palaces Tour</text>
+  <text x="876" y="476" class="wf-body" fill="#99a2bb">Hordern · 22 Jun · 8 PM</text>
+  <text x="876" y="494" class="wf-body" fill="#99a2bb">Seat: Standing · GA</text>
+
+  <text x="876" y="538" class="wf-h3">Status list</text>
+  <text x="876" y="560" class="wf-body" fill="#99a2bb">List #3 · index 94567</text>
+  <text x="876" y="578" class="wf-body" fill="#5eead4">Bit value: 0 (active)</text>
+
+  <text x="876" y="624" class="wf-h3">Verifications</text>
+  <text x="876" y="646" class="wf-body" fill="#5eead4">✓ 1 admit · 22 Jun 20:34</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>The single most useful screen for support: a full issuance trace (selfie → match → age → discard → sign → push → store), the SD-JWT preview, and the actions panel (revoke / re-issue).</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify</span> <span class="mod-chip">Mimoto</span> <span class="mod-chip">OCR / Face-match svc</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/credentials/{id}</span><span class="ep-note">Full envelope + issuance trace</span></li><li><code>GET</code> <span class="ep-path">/admin/credentials/{id}/trace</span><span class="ep-note">Audit-log entries for this VC</span></li><li><code>POST</code> <span class="ep-path">/admin/credentials/{id}/revoke</span><span class="ep-note">Revoke</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Trace explicitly proves the source ID + DOB were deleted (DPIA P-3).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-04">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-04</div>
+    <div class="screen-title">Admin · Revoke confirmation</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <rect x="14" y="192" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="214" class="wf-side" fill="#cbbeff">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Revoke credential</text>
+
+  <rect x="500" y="160" width="500" height="408" rx="14" fill="#161b27" stroke="#ff6b8a44"/>
+  <text x="750" y="200" class="wf-h2" text-anchor="middle" fill="#ff6b8a">⚠  Revoke this credential?</text>
+  <text x="750" y="226" class="wf-body" text-anchor="middle" fill="#99a2bb">This sets bit 94567 in status list #3</text>
+  <text x="750" y="244" class="wf-body" text-anchor="middle" fill="#99a2bb">and emits credential.revoked on the bus.</text>
+
+  <rect x="530" y="268" width="440" height="96" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="550" y="294" class="wf-h4">vc_01HX8WJK4M5N</text>
+  <text x="550" y="316" class="wf-body" fill="#cbbeff">Alex Chen · TKT-2026-A7F2</text>
+  <text x="550" y="334" class="wf-body" fill="#99a2bb">Flume — Palaces Tour · 22 Jun</text>
+  <text x="550" y="352" class="wf-body" fill="#5b6479">Issued 22 Jun 20:14 · valid until 23 Jun 23:59</text>
+
+  <text x="530" y="396" class="wf-label">Reason (required)</text>
+  <rect x="530" y="408" width="440" height="40" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="750.0" y="433.0" class="wf-ph" text-anchor="middle">Refund · stolen · duplicate · fraud …</text>
+
+  <text x="530" y="478" class="wf-label">Refund linked order?</text>
+  <rect x="530" y="488" width="80" height="32" rx="6" fill="#7c5cff"/>
+  <text x="570" y="508" class="wf-btn" fill="white" text-anchor="middle">Yes</text>
+  <rect x="618" y="488" width="80" height="32" rx="6" fill="none" stroke="#3a4258"/>
+  <text x="658" y="508" class="wf-btn" fill="#99a2bb" text-anchor="middle">No</text>
+
+  <rect x="530" y="552" width="200" height="48" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="630.0" y="581.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Cancel</text>
+  <rect x="746" y="552" width="224" height="48" rx="9" fill="#ff6b8a"/>
+  <text x="858" y="582" class="wf-btn" fill="white" text-anchor="middle">Revoke &amp; publish list</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Revocation action. Sets a bit in a W3C BitstringStatusList and emits credential.revoked on the bus. Optional refund hook ties to the order.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify (status list publisher)</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>POST</code> <span class="ep-path">/admin/credentials/{id}/revoke</span><span class="ep-note">Body: reason · refund: true/false → updates status list + bus event</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Status-list publication takes effect for online gates immediately; offline gates pick it up on next sync.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-05">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-05</div>
+    <div class="screen-title">Admin · Keys &amp; JWKS</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <rect x="14" y="230" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="252" class="wf-side" fill="#cbbeff">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Keys &amp; JWKS</text>
+
+  <rect x="240" y="110" width="600" height="320" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="262" y="138" class="wf-h3">Active issuer keys</text>
+  <line x1="262" y1="154" x2="820" y2="154" stroke="#2a3142"/>
+  <text x="262" y="178" class="wf-body" fill="#cbbeff">event-issuer-2026-ed25519</text>
+  <text x="622" y="178" class="wf-body">Ed25519</text>
+  <rect x="702" y="164" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="732.0" y="178" class="wf-chip" fill="#5eead4" text-anchor="middle">Active</text>
+  <text x="822" y="178" class="wf-body" text-anchor="end" fill="#99a2bb">in 47 days</text>
+  <text x="262" y="230" class="wf-body" fill="#cbbeff">event-issuer-2025-ed25519</text>
+  <text x="622" y="230" class="wf-body">Ed25519</text>
+  <rect x="702" y="216" width="74" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="739.0" y="230" class="wf-chip" fill="#ffb86b" text-anchor="middle">Retiring</text>
+  <text x="822" y="230" class="wf-body" text-anchor="end" fill="#99a2bb">0 active</text>
+  <text x="262" y="282" class="wf-body" fill="#cbbeff">test-issuer-staging-1</text>
+  <text x="622" y="282" class="wf-body">Ed25519</text>
+  <rect x="702" y="268" width="81" height="20" rx="10" fill="#5b647922" stroke="#5b6479"/>
+  <text x="742.5" y="282" class="wf-chip" fill="#5b6479" text-anchor="middle">Test only</text>
+  <text x="822" y="282" class="wf-body" text-anchor="end" fill="#99a2bb">non-prod</text>
+
+  <text x="262" y="354" class="wf-h3">Rotation</text>
+  <text x="262" y="376" class="wf-body" fill="#99a2bb">Last rotated 14 days ago · Next scheduled in 30 days</text>
+  <rect x="262" y="394" width="200" height="36" rx="9" fill="#7c5cff"/>
+  <text x="362.0" y="417.0" class="wf-btn" fill="white" text-anchor="middle">Rotate now</text>
+
+  <rect x="860" y="110" width="326" height="320" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="880" y="138" class="wf-h3">.well-known publication</text>
+  <text x="880" y="166" class="wf-body" fill="#cbbeff">https://certify.ticketverse</text>
+  <text x="880" y="184" class="wf-body" fill="#cbbeff">/.well-known/jwks.json</text>
+  <text x="880" y="216" class="wf-body" fill="#99a2bb">Last published 14:02 UTC · 200 OK</text>
+  <text x="880" y="234" class="wf-body" fill="#99a2bb">Cache TTL: 24 h</text>
+  <rect x="880" y="264" width="286" height="36" rx="9" fill="#7c5cff"/>
+  <text x="1023.0" y="287.0" class="wf-btn" fill="white" text-anchor="middle">Republish JWKS</text>
+  <rect x="880" y="312" width="286" height="36" rx="9" fill="none" stroke="#3a4258"/>
+  <text x="1023.0" y="335.0" class="wf-btn" fill="#c5c9dc" text-anchor="middle">Download signed bundle</text>
+  <text x="880" y="378" class="wf-body" fill="#5b6479">Signed bundle is consumed by gate</text>
+  <text x="880" y="394" class="wf-body" fill="#5b6479">devices for the offline-only path.</text>
+
+  <rect x="240" y="450" width="946" height="290" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="262" y="478" class="wf-h3">Status-list publisher</text>
+  <text x="262" y="498" class="wf-body" fill="#99a2bb">W3C BitstringStatusList · list #3 · 1,048,576 slots</text>
+  <text x="262" y="528" class="wf-body">Active credentials: 9,184</text>
+  <text x="262" y="548" class="wf-body" fill="#ff6b8a">Revoked: 12</text>
+  <text x="262" y="568" class="wf-body" fill="#ffb86b">Expired: 41</text>
+  <text x="262" y="598" class="wf-body" fill="#99a2bb">Next publish in 4 min · drift target ≤ 24 h</text>
+
+  <rect x="262" y="624" width="900" height="14" rx="7" fill="#2a3142"/>
+  <rect x="262" y="624" width="36" height="14" rx="7" fill="#ff6b8a"/>
+  <rect x="298" y="624" width="80" height="14" rx="7" fill="#ffb86b"/>
+  <rect x="378" y="624" width="784" height="14" rx="7" fill="#5eead4"/>
+  <text x="262" y="660" class="wf-body" fill="#5b6479">Each bit is 1 credential. Gate devices cache the list daily.</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Issuer-key custody and rotation. Shows the active signing key, scheduled rotation and the public JWKS endpoint. Bottom panel manages the status-list publisher.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify</span> <span class="mod-chip">HSM / KMS</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/keys</span><span class="ep-note">List active / retiring keys</span></li><li><code>POST</code> <span class="ep-path">/admin/keys/rotate</span><span class="ep-note">Trigger rotation (HSM-backed)</span></li><li><code>POST</code> <span class="ep-path">/admin/jwks/publish</span><span class="ep-note">Publish .well-known JWKS</span></li><li><code>GET</code> <span class="ep-path">/admin/status-list/3.json</span><span class="ep-note">Inspect a status list</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Keys never leave the HSM/KMS (NFR-13).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-06">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-06</div>
+    <div class="screen-title">Admin · Audit log</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <text x="30" y="290" class="wf-side" fill="#99a2bb">👥  Users</text>
+  <rect x="14" y="306" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="328" class="wf-side" fill="#cbbeff">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">Audit log</text>
+  <rect x="820" y="50" width="200" height="28" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="920.0" y="69.0" class="wf-ph" text-anchor="middle">🔎 event / subject</text>
+  <rect x="1028" y="50" width="152" height="28" rx="10" fill="#1d2230" stroke="#2a3142"/>
+  <text x="1104.0" y="69.0" class="wf-ph" text-anchor="middle">filter: event type</text>
+
+  <rect x="240" y="110" width="946" height="624" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="248" y="132" class="wf-th">Time (UTC)</text>
+  <text x="378" y="132" class="wf-th">Event</text>
+  <text x="600" y="132" class="wf-th">Subject</text>
+  <text x="800" y="132" class="wf-th">Actor</text>
+  <text x="1020" y="132" class="wf-th">Detail</text>
+  <line x1="240" y1="144" x2="1186" y2="144" stroke="#2a3142"/>
+  <text x="248" y="170" class="wf-body" fill="#99a2bb">20:34:14</text>
+  <text x="378" y="170" class="wf-body" fill="#5eead4">presentation.verified</text>
+  <text x="600" y="170" class="wf-body">vc_01HX8…N</text>
+  <text x="800" y="170" class="wf-body">op_204 · Gate 4</text>
+  <text x="1020" y="170" class="wf-body" fill="#99a2bb">admit</text>
+  <line x1="240" y1="184" x2="1186" y2="184" stroke="#1d2230"/>
+  <text x="248" y="206" class="wf-body" fill="#99a2bb">20:34:09</text>
+  <text x="378" y="206" class="wf-body" fill="#ff6b8a">presentation.denied</text>
+  <text x="600" y="206" class="wf-body">vc_01HX9…Q</text>
+  <text x="800" y="206" class="wf-body">op_204 · Gate 4</text>
+  <text x="1020" y="206" class="wf-body" fill="#99a2bb">FACE_MISMATCH</text>
+  <line x1="240" y1="220" x2="1186" y2="220" stroke="#1d2230"/>
+  <text x="248" y="242" class="wf-body" fill="#99a2bb">20:33:58</text>
+  <text x="378" y="242" class="wf-body" fill="#5eead4">presentation.verified</text>
+  <text x="600" y="242" class="wf-body">vc_01HX8…M</text>
+  <text x="800" y="242" class="wf-body">op_205 · Gate 3</text>
+  <text x="1020" y="242" class="wf-body" fill="#99a2bb">admit</text>
+  <line x1="240" y1="256" x2="1186" y2="256" stroke="#1d2230"/>
+  <text x="248" y="278" class="wf-body" fill="#99a2bb">20:33:21</text>
+  <text x="378" y="278" class="wf-body" fill="#ff6b8a">credential.revoked</text>
+  <text x="600" y="278" class="wf-body">vc_01H85…Z</text>
+  <text x="800" y="278" class="wf-body">adm_007</text>
+  <text x="1020" y="278" class="wf-body" fill="#99a2bb">refund</text>
+  <line x1="240" y1="292" x2="1186" y2="292" stroke="#1d2230"/>
+  <text x="248" y="314" class="wf-body" fill="#99a2bb">20:32:14</text>
+  <text x="378" y="314" class="wf-body" fill="#5eead4">credential.issued</text>
+  <text x="600" y="314" class="wf-body">vc_01HXB…S</text>
+  <text x="800" y="314" class="wf-body">system · pipeline</text>
+  <text x="1020" y="314" class="wf-body" fill="#99a2bb">age_at_least_18</text>
+  <line x1="240" y1="328" x2="1186" y2="328" stroke="#1d2230"/>
+  <text x="248" y="350" class="wf-body" fill="#99a2bb">20:32:01</text>
+  <text x="378" y="350" class="wf-body" fill="#cbbeff">override.granted</text>
+  <text x="600" y="350" class="wf-body">vc_01HX8…T</text>
+  <text x="800" y="350" class="wf-body">sup_017 → op_204</text>
+  <text x="1020" y="350" class="wf-body" fill="#99a2bb">reason: lighting</text>
+  <line x1="240" y1="364" x2="1186" y2="364" stroke="#1d2230"/>
+  <text x="248" y="386" class="wf-body" fill="#99a2bb">20:30:00</text>
+  <text x="378" y="386" class="wf-body" fill="#cbbeff">jwks.refresh</text>
+  <text x="600" y="386" class="wf-body">—</text>
+  <text x="800" y="386" class="wf-body">system · scheduler</text>
+  <text x="1020" y="386" class="wf-body" fill="#99a2bb">200 OK</text>
+  <line x1="240" y1="400" x2="1186" y2="400" stroke="#1d2230"/>
+  <text x="248" y="446" class="wf-body" fill="#5b6479">All events are immutable. Source: event-bus topics audit.*</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>Tamper-evident, queryable event log. All issuance, verification, revocation, override and JWKS events are captured. Source-of-truth for compliance evidence.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">—</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/audit</span><span class="ep-note">Paged search, filterable by event type</span></li><li><code>GET</code> <span class="ep-path">/admin/audit/export.csv</span><span class="ep-note">Auditable export</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Backed by the event-bus topics audit.* — see FR-40.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen desk" id="wf-a-07">
+  <div class="screen-head">
+    <div class="screen-id">WF-A-07</div>
+    <div class="screen-title">Admin · User &amp; data-subject request</div>
+  </div>
+  <div class="screen-grid">
+    <div class="screen-frame"><svg class="wf desk" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="1196" height="756" rx="14" fill="#0b0e17" stroke="#2a3142" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="32" rx="14" fill="#161b27"/>
+  <circle cx="22" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="40" cy="18" r="5" fill="#3a4258"/>
+  <circle cx="58" cy="18" r="5" fill="#3a4258"/>
+  <rect x="430" y="9" width="340" height="18" rx="9" fill="#0b0e17"/>
+  <text x="600" y="22" class="wf-status" text-anchor="middle">admin.ticketverse.local</text>
+  
+  <rect x="2" y="34" width="220" height="724" fill="#161b27"/>
+  <text x="22" y="64" class="wf-brand">⬡ TicketVerse Admin</text>
+  <text x="30" y="100" class="wf-side" fill="#99a2bb">⌂  Dashboard</text>
+  <text x="30" y="138" class="wf-side" fill="#99a2bb">📅  Events</text>
+  <text x="30" y="176" class="wf-side" fill="#99a2bb">🎫  Credentials</text>
+  <text x="30" y="214" class="wf-side" fill="#99a2bb">🛡  Revocations</text>
+  <text x="30" y="252" class="wf-side" fill="#99a2bb">🔑  Keys / JWKS</text>
+  <rect x="14" y="268" width="196" height="34" rx="8" fill="#2e2a4a"/>
+  <text x="30" y="290" class="wf-side" fill="#cbbeff">👥  Users</text>
+  <text x="30" y="328" class="wf-side" fill="#99a2bb">📜  Audit log</text>
+  <text x="30" y="366" class="wf-side" fill="#99a2bb">⚙  Settings</text>
+
+  <rect x="222" y="34" width="978" height="56" fill="#0d111b"/>
+  <text x="248" y="68" class="wf-h2">User · alex.chen@example.com</text>
+  <rect x="1100" y="50" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="1130.0" y="64" class="wf-chip" fill="#5eead4" text-anchor="middle">Active</text>
+
+  <rect x="240" y="110" width="600" height="312" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="262" y="138" class="wf-h3">Profile</text>
+  <text x="262" y="166" class="wf-body" fill="#99a2bb">Name</text><text x="800" y="166" class="wf-body" text-anchor="end">Alex Chen</text>
+  <text x="262" y="186" class="wf-body" fill="#99a2bb">User ref</text><text x="800" y="186" class="wf-body" text-anchor="end">user-87422</text>
+  <text x="262" y="206" class="wf-body" fill="#99a2bb">Created</text><text x="800" y="206" class="wf-body" text-anchor="end">14 May 2026</text>
+  <text x="262" y="226" class="wf-body" fill="#99a2bb">Last seen</text><text x="800" y="226" class="wf-body" text-anchor="end">22 Jun 19:54</text>
+  <text x="262" y="270" class="wf-h3">Wallet bindings</text>
+  <rect x="262" y="282" width="556" height="56" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="282" y="306" class="wf-body">dev_8412 · iPhone · iOS 18.4</text>
+  <text x="282" y="324" class="wf-body" fill="#5b6479">bound 14 May 2026 · holder key did:jwk:eyJrdHk…</text>
+  <text x="800" y="320" class="wf-body" text-anchor="end" fill="#5eead4">active</text>
+
+  <text x="262" y="378" class="wf-h3">Consent record</text>
+  <text x="262" y="400" class="wf-body" fill="#5eead4">✓ Biometric consent v1 — granted 14 May 2026</text>
+
+  <rect x="856" y="110" width="330" height="312" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="876" y="138" class="wf-h3">Data subject request</text>
+  <rect x="876" y="156" width="290" height="40" rx="8" fill="none" stroke="#3a4258"/>
+  <text x="891" y="180" class="wf-body">Export user data (JSON)</text>
+  <rect x="876" y="208" width="290" height="40" rx="8" fill="none" stroke="#3a4258"/>
+  <text x="891" y="232" class="wf-body">Withdraw consent</text>
+  <rect x="876" y="260" width="290" height="40" rx="8" fill="#ff6b8a22" stroke="#ff6b8a"/>
+  <text x="891" y="284" class="wf-body" fill="#ff6b8a">⛔  Erase &amp; revoke all credentials</text>
+  <text x="876" y="340" class="wf-body" fill="#5b6479">Erasure removes the consent record,</text>
+  <text x="876" y="356" class="wf-body" fill="#5b6479">selfie hash and bindings; on-device</text>
+  <text x="876" y="372" class="wf-body" fill="#5b6479">credentials are revoked in the status</text>
+  <text x="876" y="388" class="wf-body" fill="#5b6479">list and a tombstone is logged.</text>
+
+  <rect x="240" y="444" width="946" height="290" rx="10" fill="#161b27" stroke="#2a3142"/>
+  <text x="262" y="472" class="wf-h3">Credentials issued (lifetime)</text>
+  <line x1="262" y1="488" x2="1166" y2="488" stroke="#2a3142"/>
+  <text x="262" y="514" class="wf-body" fill="#cbbeff">vc_01HX8…N</text>
+  <text x="462" y="514" class="wf-body">Flume — Palaces Tour</text>
+  <rect x="782" y="500" width="102" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="833.0" y="514" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+</text>
+  <rect x="962" y="500" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="992.0" y="514" class="wf-chip" fill="#5eead4" text-anchor="middle">active</text>
+  <text x="1162" y="514" class="wf-link" text-anchor="end">view</text>
+  <text x="262" y="552" class="wf-body" fill="#cbbeff">vc_01HW0…F</text>
+  <text x="462" y="552" class="wf-body">Comedy Roast Battle</text>
+  <rect x="782" y="538" width="102" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="833.0" y="552" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+</text>
+  <rect x="962" y="538" width="67" height="20" rx="10" fill="#ffb86b22" stroke="#ffb86b"/>
+  <text x="995.5" y="552" class="wf-chip" fill="#ffb86b" text-anchor="middle">expired</text>
+  <text x="1162" y="552" class="wf-link" text-anchor="end">view</text>
+  <text x="262" y="590" class="wf-body" fill="#cbbeff">vc_01HV2…A</text>
+  <text x="462" y="590" class="wf-body">World Cup QF</text>
+  <rect x="782" y="576" width="74" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="819.0" y="590" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified</text>
+  <rect x="962" y="576" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="992.0" y="590" class="wf-chip" fill="#5eead4" text-anchor="middle">active</text>
+  <text x="1162" y="590" class="wf-link" text-anchor="end">view</text>
+  <text x="262" y="628" class="wf-body" fill="#cbbeff">vc_01HU5…E</text>
+  <text x="462" y="628" class="wf-body">Tame Impala — Anniv</text>
+  <rect x="782" y="614" width="102" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="833.0" y="628" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified 18+</text>
+  <rect x="962" y="614" width="67" height="20" rx="10" fill="#ff6b8a22" stroke="#ff6b8a"/>
+  <text x="995.5" y="628" class="wf-chip" fill="#ff6b8a" text-anchor="middle">revoked</text>
+  <text x="1162" y="628" class="wf-link" text-anchor="end">view</text>
+  <text x="262" y="666" class="wf-body" fill="#cbbeff">vc_01HT9…Y</text>
+  <text x="462" y="666" class="wf-body">Stones — Last Tour</text>
+  <rect x="782" y="652" width="74" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="819.0" y="666" class="wf-chip" fill="#5eead4" text-anchor="middle">Verified</text>
+  <rect x="962" y="652" width="60" height="20" rx="10" fill="#5eead422" stroke="#5eead4"/>
+  <text x="992.0" y="666" class="wf-chip" fill="#5eead4" text-anchor="middle">active</text>
+  <text x="1162" y="666" class="wf-link" text-anchor="end">view</text>
+
+</svg></div>
+    <div class="screen-meta">
+      <div class="what"><strong>What happens here</strong><div>User profile, wallet bindings, consent record and the data-subject request controls — export, withdraw, erase. Erase revokes all active credentials.</div></div>
+      <div class="modules"><strong>MOSIP modules involved</strong><div class="chip-row"><span class="mod-chip">Inji Certify</span> <span class="mod-chip">Mimoto</span></div></div>
+      <div class="endpoints"><strong>API endpoints &amp; calls</strong><ul><li><code>GET</code> <span class="ep-path">/admin/users/{id}</span><span class="ep-note">Profile + bindings + consent</span></li><li><code>POST</code> <span class="ep-path">/admin/users/{id}/export</span><span class="ep-note">JSON data export</span></li><li><code>POST</code> <span class="ep-path">/admin/users/{id}/erase</span><span class="ep-note">Erase + cascade revocation</span></li></ul></div>
+      <div class="notes"><strong>Notes</strong><div>Implements GDPR Art. 15/17 and Privacy Act access/erasure rights (DPIA §8.2).</div></div>
+    </div>
+  </div>
+</div>
+
+    </section>
+
+    <!-- FLOWS -->
+    <section id="flows">
+      <h2>End-to-end flows</h2>
+      <h3>Purchase + 18+ issuance</h3>
+<pre><code>User                Verified-Entry           Inji Certify    Mimoto         Device
+ │ POST /orders          │                       │             │              │
+ │──────────────────────►│ check 18+ flag        │             │              │
+ │◄── 201 order + flag ──│                       │             │              │
+ │ POST /enroll          │                       │             │              │
+ │  selfie + id_image    │                       │             │              │
+ │──────────────────────►│ OCR + 1:1 + age math  │             │              │
+ │                       │  discard ID + DOB     │             │              │
+ │                       │ build VC payload      │             │              │
+ │                       │──────────────────────►│ sign VC     │              │
+ │                       │◄── credential_offer ──│             │              │
+ │                       │──── push offer URI ──────────────►  │              │
+ │◄── 200 offerUri ──────│                       │             │              │
+ │ (VCI Client SDK)      │                       │             │              │
+ │ POST /token (PKCE)    │                       │             │              │
+ │ POST /credential ─────────────────────────────►│            │              │
+ │◄────────── signed VC (SD-JWT) ─────────────────│            │              │
+ │ store in secure enclave ─────────────────────────────────────────────────► │
+ │ ticket → "Verified 18+"
+</code></pre>
+      <h3>Offline gate (Plan B)</h3>
+<pre><code>Phone                                  Gate device
+  │ show Claim 169 QR ─────────────►   │ scan QR
+                                       │ PixelPass.decode()
+                                       │ verify JWS against pinned JWKS
+                                       │ check age_at_least_18 = true
+                                       │ extract reference photo
+                                       │ capture live face
+                                       │ TFLite 1:1 match
+                                       │ status-list cache lookup
+                                       │ → ADMIT / DENY  (no network used)
+</code></pre>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section id="components">
+      <h2>Component library</h2>
+      <p>Reusable UI primitives used across the wireframes; this is what the design team would harden into a component kit.</p>
+      <ul>
+        <li><strong>Verified badge</strong> — teal pill with a tick; “Verified” or “Verified 18+” variant.</li>
+        <li><strong>Status chip</strong> — small pill for active / pending / revoked / expired; colour coded.</li>
+        <li><strong>QR ticket</strong> — square QR plus an Online / Offline toggle (OpenID4VP vs Claim 169).</li>
+        <li><strong>Cryptographic inspector</strong> — collapsible drawer showing VC, SD-JWT and PixelPass payloads; surfaced on the ticket detail and admin credential detail.</li>
+        <li><strong>Liveness ring</strong> — pulsing dashed ring during selfie capture.</li>
+        <li><strong>Three-step verification panel</strong> — signature → claim → face match; same UI online and offline.</li>
+        <li><strong>Audit row</strong> — typed event (issued/verified/denied/revoked) with timestamp, subject, actor and detail.</li>
+      </ul>
+    </section>
+
+    <!-- OPEN -->
+    <section id="open">
+      <h2>Open questions</h2>
+      <ul>
+        <li>Does the consumer app present a separate <em>privacy notice</em> screen or a modal at sign-up? (Currently shown as a modal at WF-U-03.)</li>
+        <li>Should the user be able to <em>see</em> the reference selfie that lives in their credential, or only its hash, for privacy reasons?</li>
+        <li>For partner / white-label apps, do we use shared design tokens or are partners free to re-skin so long as the consent and privacy screens are presented unchanged?</li>
+        <li>Does the gate need a “supervisor view” distinct from the operator view, or does the override modal cover the use case (current assumption: modal is enough)?</li>
+        <li>What is the offline status-list refresh cadence — daily, or per-event? Affects the offline-revocation gap risk.</li>
+      </ul>
+    </section>
+
+    <div class="footer">Generated as a wireframe + integration reference for the MOSIP Ticketing — Verified-Entry Platform. Companion to BRD, FRD, NFR, DPIA, Test Strategy, RTM and Solutioning documents.</div>
+
+  </main>
+</div>
+</body>
+</html>

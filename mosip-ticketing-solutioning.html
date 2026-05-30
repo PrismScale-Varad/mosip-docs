@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOSIP Ticketing Solutioning · Verified-Entry Plugin Architecture</title>
+<style>
+  :root {
+    --bg: #0b0e17;
+    --bg-2: #11151f;
+    --panel: #161b27;
+    --panel-2: #1d2230;
+    --border: #2a3142;
+    --text: #e6e9f2;
+    --muted: #99a2bb;
+    --accent: #7c5cff;
+    --accent-2: #4ad6c4;
+    --warn: #ffb86b;
+    --danger: #ff6b8a;
+    --ok: #5eead4;
+    --code-bg: #0d111b;
+    --link: #9b8bff;
+    --header-purple: #2e2a4a;
+    --header-red: #3b2326;
+    --header-green: #1f3a32;
+    --chip-bg: #1b2030;
+    --chip-text: #b8c1da;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code, pre {
+    font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+  }
+
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: #c7c1ff;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: #d6d8ec; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+
+  aside.sidebar {
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    padding: 28px 22px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .brand .dot { color: var(--accent); }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+
+  nav.toc { font-size: 14px; }
+  nav.toc h4 {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 18px 0 8px;
+    font-weight: 600;
+  }
+  nav.toc a {
+    display: block;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin: 2px 0;
+    border-left: 2px solid transparent;
+  }
+  nav.toc a:hover {
+    background: var(--panel);
+    text-decoration: none;
+    border-left-color: var(--accent);
+  }
+
+  main {
+    max-width: 1080px;
+    padding: 60px 56px 100px;
+  }
+
+  section { margin-bottom: 80px; scroll-margin-top: 24px; }
+
+  h1, h2, h3, h4 { color: #fff; line-height: 1.25; }
+  h1 {
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  h2 {
+    font-size: 26px;
+    letter-spacing: -0.015em;
+    margin: 0 0 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  h3 {
+    font-size: 19px;
+    margin: 30px 0 10px;
+    color: #f0eeff;
+  }
+  h4 { font-size: 15px; margin: 22px 0 8px; color: var(--accent-2); }
+
+  p { margin: 10px 0; }
+  .muted { color: var(--muted); }
+  .lead { font-size: 17px; color: #cfd3e6; }
+
+  .badges {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px;
+  }
+  .badge {
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .badge.accent { background: rgba(124, 92, 255, 0.15); color: #cabfff; border-color: rgba(124, 92, 255, 0.35); }
+  .badge.ok { background: rgba(94, 234, 212, 0.12); color: #b1f0e2; border-color: rgba(94, 234, 212, 0.3); }
+  .badge.warn { background: rgba(255, 184, 107, 0.12); color: #ffd6a8; border-color: rgba(255, 184, 107, 0.3); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 14px 0;
+  }
+  .card h3 { margin-top: 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { position: static; height: auto; }
+    main { padding: 32px 22px; }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { background: var(--panel-2); color: #f5f5ff; font-weight: 600; }
+  tr:hover td { background: rgba(124, 92, 255, 0.04); }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(124, 92, 255, 0.08);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: rgba(255, 184, 107, 0.08); }
+  .callout.ok { border-left-color: var(--ok); background: rgba(94, 234, 212, 0.08); }
+  .callout.danger { border-left-color: var(--danger); background: rgba(255, 107, 138, 0.08); }
+  .callout strong { color: #fff; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--panel-2);
+    color: var(--chip-text);
+    font-size: 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-right: 4px;
+  }
+
+  .kv { display: grid; grid-template-columns: 200px 1fr; gap: 6px 16px; margin: 10px 0; }
+  .kv .k { color: var(--muted); }
+
+  /* Sequence diagram */
+  .seq {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 14px 0;
+    overflow-x: auto;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #d6d8ec;
+    line-height: 1.6;
+  }
+  .seq .actor { color: var(--accent-2); font-weight: 600; }
+  .seq .arrow { color: var(--accent); }
+  .seq .note { color: var(--muted); font-style: italic; }
+
+  /* SVG diagram styling */
+  .diagram {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .diagram svg { display: block; width: 100%; height: auto; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 30px 0; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(124,92,255,0.15), rgba(74,214,196,0.05));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 36px 32px;
+    margin-bottom: 36px;
+  }
+  .hero h1 { font-size: 42px; margin-bottom: 8px; background: linear-gradient(90deg, #fff, #c7bcff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p.lead { color: #cfd3e6; max-width: 720px; }
+
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+
+  .footer {
+    margin-top: 60px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Tabs (CSS-only style for code variant blocks) */
+  .codetabs {
+    margin: 14px 0;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .codetabs .tabbar {
+    display: flex;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .codetabs .tab {
+    padding: 8px 14px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+  }
+  .codetabs .tab.active { color: var(--accent-2); background: var(--code-bg); font-weight: 600; }
+  .codetabs pre { border: none; border-radius: 0; margin: 0; }
+
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+  details summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
+  details[open] summary { margin-bottom: 10px; }
+
+  /* Component card grid */
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .comp { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .comp .ico { display: inline-block; width: 28px; height: 28px; border-radius: 6px; margin-bottom: 8px; }
+  .comp h4 { margin: 0 0 4px; color: #fff; font-size: 15px; }
+  .comp .sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  @media (max-width: 900px) { .comp-grid { grid-template-columns: 1fr; } }
+
+  .anchor-link { color: var(--muted); margin-left: 8px; font-weight: normal; text-decoration: none; opacity: 0.5; }
+  .anchor-link:hover { opacity: 1; }
+
+  .toc-section-link { color: var(--accent-2) !important; }
+
+  /* Print */
+  @media print {
+    aside.sidebar { display: none; }
+    main { max-width: none; padding: 0; }
+    .layout { grid-template-columns: 1fr; }
+    body { background: white; color: black; }
+    section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">MOSIP Ticketing<span class="dot">.</span></div>
+    <div class="brand-sub">Verified-Entry Solutioning v1.0</div>
+
+    <nav class="toc">
+      <h4>Start here</h4>
+      <a href="#overview">1. Overview &amp; problem</a>
+      <a href="#stack">2. The MOSIP-lite stack</a>
+      <a href="#architecture">3. System architecture</a>
+
+      <h4>Components</h4>
+      <a href="#inji-certify">4. Inji Certify (Issuer)</a>
+      <a href="#vci-client">5. Inji VCI Client SDK</a>
+      <a href="#mimoto">6. Mimoto (BFF)</a>
+      <a href="#inji-verify">7. Inji Verify (Verifier)</a>
+      <a href="#pixelpass">8. PixelPass + Claim 169</a>
+      <a href="#face-match">9. 1:1 Face Match</a>
+
+      <h4>End-to-end flows</h4>
+      <a href="#flow-purchase">10. Plan A — Purchase &amp; issuance</a>
+      <a href="#flow-age">11. Age-verification flow</a>
+      <a href="#flow-gate-online">12. Online gate entry</a>
+      <a href="#flow-gate-offline">13. Offline gate (Plan B)</a>
+
+      <h4>Contracts</h4>
+      <a href="#schema">14. Credential schema</a>
+      <a href="#api">15. REST API surface</a>
+      <a href="#config">16. Configuration</a>
+
+      <h4>Integration</h4>
+      <a href="#plugin">17. Plug-in to AI/ticketing</a>
+      <a href="#deployment">18. Deployment topology</a>
+      <a href="#security">19. Security &amp; privacy</a>
+      <a href="#roadmap">20. Implementation roadmap</a>
+
+      <h4>Reference</h4>
+      <a href="#faq">21. FAQ</a>
+      <a href="#sources">22. Sources &amp; standards</a>
+    </nav>
+  </aside>
+
+  <main>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="badges">
+        <span class="badge accent">MOSIP-lite</span>
+        <span class="badge">Inji Certify · Verify · VCI Client · Mimoto · PixelPass</span>
+        <span class="badge ok">W3C VC 2.0</span>
+        <span class="badge ok">OpenID4VCI draft 13</span>
+        <span class="badge ok">OpenID4VP</span>
+        <span class="badge warn">Offline-capable</span>
+      </div>
+      <h1>Verified-Entry Plugin Architecture</h1>
+      <p class="lead">A complete solutioning reference for embedding the MOSIP-lite credentialing stack into any ticketing or AI-driven entry platform — including a privacy-first age-verification layer and a cryptographically-trusted offline gate. This document maps every integration point, contract, API call, and SDK method needed to ship a "silent wallet" experience.</p>
+    </div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="overview">
+      <h2>1. Overview &amp; problem statement <a href="#overview" class="anchor-link">#</a></h2>
+      <p>Traditional ticketing platforms hit three operational walls at the gate:</p>
+      <ol>
+        <li><strong>Identity fraud &amp; resale</strong> — a ticket has no binding to the person presenting it.</li>
+        <li><strong>Compliance load</strong> — 18+ events, alcohol service, restricted content all require manual ID inspection at the door.</li>
+        <li><strong>Connectivity failure</strong> — Wi-Fi or central servers crash and entry queues collapse.</li>
+      </ol>
+      <p>This solutioning replaces those pain points with a cryptographic identity layer rooted in <strong>MOSIP's Inji stack</strong>. Every ticket becomes a signed, person-bound Verifiable Credential. Verification works <strong>fully offline</strong> because the credential carries its own proof.</p>
+
+      <div class="callout">
+        <strong>What "MOSIP-lite" means here.</strong> We're not deploying a full national-ID platform. We deploy only the Inji credentialing micro-stack (Certify, Verify, Mimoto, plus the VCI Client &amp; PixelPass libraries) configured as a <em>private issuer</em> for ticketing — keeping the rigor of MOSIP's open-source identity tooling without any of the ID-platform overhead.
+      </div>
+
+      <h3>Design principles</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Silent wallet</h4>
+          <p>Users never see "Inji Wallet." The wallet logic is embedded inside the ticketing app via the Inji VCI Client SDK. To the user, the ticket simply gains a "Verified" badge.</p>
+        </div>
+        <div class="card">
+          <h4>Privacy by minimization</h4>
+          <p>Raw IDs and birthdates are discarded after verification. Only the boolean claim <code>age_at_least_18: true</code> and a low-resolution reference selfie hash are persisted into the VC. Selective Disclosure (SD-JWT) means the gate sees only what it needs.</p>
+        </div>
+        <div class="card">
+          <h4>Offline-first verification</h4>
+          <p>The PixelPass-encoded Claim 169 QR carries the signed VC and a compressed selfie. The gate device verifies the signature locally using a pre-distributed issuer JWKS — no internet needed.</p>
+        </div>
+        <div class="card">
+          <h4>Plug-in shape</h4>
+          <p>The entire credentialing layer is exposed as a small REST facade (the "Verified-Entry Service"). Any existing ticketing AI or system integrates by calling four endpoints — no MOSIP knowledge required of the consumer system.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE STACK -->
+    <section id="stack">
+      <h2>2. The MOSIP-lite stack <a href="#stack" class="anchor-link">#</a></h2>
+      <p>Five MOSIP components do all the heavy lifting. Each has a specific responsibility and a specific integration point. Everything else in your platform — payments, seating, CRM, the AI assistant — remains untouched.</p>
+
+      <div class="comp-grid">
+        <div class="comp">
+          <div class="ico" style="background:#5a3df0"></div>
+          <div class="pill">Backend service</div>
+          <h4>Inji Certify</h4>
+          <div class="sub">OpenID4VCI draft-13 credential issuer</div>
+          <p>Spring Boot service that signs W3C Verifiable Credentials (JSON-LD or SD-JWT) on behalf of your ticketing platform. Acts as the cryptographic "printing press" for every ticket. Plugin architecture for swapping data sources and signing keys.</p>
+        </div>
+
+        <div class="comp">
+          <div class="ico" style="background:#7c5cff"></div>
+          <div class="pill">Mobile library</div>
+          <h4>Inji VCI Client SDK</h4>
+          <div class="sub">Kotlin / Swift — embedded silently in your app</div>
+          <p>Implements the wallet-side of OpenID4VCI. Handles PKCE OAuth, issuer discovery, credential download into the device's secure enclave. The "wallet" the user never sees.</p>
+        </div>
+
+        <div class="comp">
+          <div class="ico" style="background:#9a5bff"></div>
+          <div class="pill">Backend service</div>
+          <h4>Mimoto (BFF)</h4>
+          <div class="sub">Backend-for-Frontend bridge</div>
+          <p>Wraps Inji Certify and any auth provider (eSignet/Cognito/Auth0) into a single mobile-friendly façade. Owns wallet-binding, credential-offer push, and credential-status APIs that the embedded SDK talks to.</p>
+        </div>
+
+        <div class="comp">
+          <div class="ico" style="background:#4ad6c4"></div>
+          <div class="pill">Verifier app / SDK</div>
+          <h4>Inji Verify</h4>
+          <div class="sub">React SDK + OpenID4VP backend</div>
+          <p>Provides the verification UX and the OpenID4VP protocol handling for online verification, plus a thin runtime for offline QR scanning at the gate. Drop-in <code>OpenID4VPVerification</code> React component for relying parties.</p>
+        </div>
+
+        <div class="comp">
+          <div class="ico" style="background:#3ec6b6"></div>
+          <div class="pill">Cross-platform library</div>
+          <h4>PixelPass + Claim 169</h4>
+          <div class="sub">JS / Kotlin / Swift / Java</div>
+          <p>Generates a high-density signed QR ("Claim 169" CBOR-based standard) that packs a compressed identity photograph plus a signed CWT into ~2 KB. The offline trust anchor at the gate.</p>
+        </div>
+
+        <div class="comp">
+          <div class="ico" style="background:#22a594"></div>
+          <div class="pill">Mobile inference</div>
+          <h4>1:1 Face Match</h4>
+          <div class="sub">TensorFlow Lite / FaceNet / MobileFaceNet</div>
+          <p>Not a MOSIP component per se, but the necessary on-device biometric matcher to compare the live face at the gate against the photo embedded inside the Claim 169 QR. Runs fully offline.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ARCHITECTURE -->
+    <section id="architecture">
+      <h2>3. System architecture <a href="#architecture" class="anchor-link">#</a></h2>
+      <p>Three logical zones with cleanly defined trust boundaries: the user's mobile app, the private cloud credentialing backend, and the verifier devices at the venue.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 1100 680" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <style>
+              .zone { fill-opacity: 0.4; stroke-width: 1.5; rx: 14; }
+              .zone-label { fill: #c5c9dc; font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+              .zone-sub { fill: #99a2bb; font-family: -apple-system, sans-serif; font-size: 11px; }
+              .node { stroke-width: 1.5; rx: 8; }
+              .node-label { fill: #fff; font-family: -apple-system, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+              .node-sub { fill: #d8d8e8; font-family: -apple-system, sans-serif; font-size: 11px; text-anchor: middle; }
+              .arrow { stroke: #7c5cff; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+              .arrow-label { fill: #99a2bb; font-family: -apple-system, sans-serif; font-size: 11px; }
+            </style>
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#7c5cff" />
+            </marker>
+          </defs>
+
+          <!-- Zone 1: User mobile -->
+          <rect class="zone" x="20" y="40" width="1060" height="170" fill="#2e2a4a" stroke="#5a3df0"/>
+          <text class="zone-label" x="40" y="62">User's ticketing app</text>
+          <text class="zone-sub" x="40" y="78">Embedded Inji SDK — silent wallet experience</text>
+
+          <rect class="node" x="60" y="110" width="170" height="70" fill="#3b3565" stroke="#7c5cff"/>
+          <text class="node-label" x="145" y="140">Ticketing UI</text>
+          <text class="node-sub" x="145" y="160">Purchase &amp; status</text>
+
+          <rect class="node" x="260" y="110" width="170" height="70" fill="#3b3565" stroke="#7c5cff"/>
+          <text class="node-label" x="345" y="140">Selfie capture</text>
+          <text class="node-sub" x="345" y="160">Biometric enrollment</text>
+
+          <rect class="node" x="460" y="110" width="190" height="70" fill="#3b3565" stroke="#7c5cff"/>
+          <text class="node-label" x="555" y="140">Inji VCI Client SDK</text>
+          <text class="node-sub" x="555" y="160">Invisible wallet logic</text>
+
+          <rect class="node" x="680" y="110" width="170" height="70" fill="#3b3565" stroke="#7c5cff"/>
+          <text class="node-label" x="765" y="140">Secure enclave</text>
+          <text class="node-sub" x="765" y="160">Encrypted keystore</text>
+
+          <rect class="node" x="880" y="110" width="190" height="70" fill="#3b3565" stroke="#7c5cff"/>
+          <text class="node-label" x="975" y="140">PixelPass / BLE</text>
+          <text class="node-sub" x="975" y="160">Claim 169 QR + BLE</text>
+
+          <!-- arrows zone 1 -->
+          <path class="arrow" d="M 230 145 L 258 145"/>
+          <path class="arrow" d="M 430 145 L 458 145"/>
+          <path class="arrow" d="M 650 145 L 678 145"/>
+          <path class="arrow" d="M 850 145 L 878 145"/>
+
+          <!-- API call arrow down -->
+          <path class="arrow" d="M 555 180 L 555 260"/>
+          <text class="arrow-label" x="565" y="225">HTTPS · OpenID4VCI</text>
+
+          <!-- Zone 2: Private cloud -->
+          <rect class="zone" x="20" y="260" width="1060" height="190" fill="#3b2326" stroke="#9a3a3a"/>
+          <text class="zone-label" x="40" y="282">Private cloud backend</text>
+          <text class="zone-sub" x="40" y="298">Self-hosted MOSIP-lite credentialing stack</text>
+
+          <rect class="node" x="60" y="330" width="180" height="80" fill="#4a2b30" stroke="#c75252"/>
+          <text class="node-label" x="150" y="360">Ticketing API</text>
+          <text class="node-sub" x="150" y="378">Shadow ID registry,</text>
+          <text class="node-sub" x="150" y="392">orders, seating</text>
+
+          <rect class="node" x="270" y="330" width="180" height="80" fill="#4a2b30" stroke="#c75252"/>
+          <text class="node-label" x="360" y="360">Inji Certify</text>
+          <text class="node-sub" x="360" y="378">Signs W3C VC</text>
+          <text class="node-sub" x="360" y="392">with private key</text>
+
+          <rect class="node" x="480" y="330" width="180" height="80" fill="#4a3019" stroke="#c79a2f"/>
+          <text class="node-label" x="570" y="360">Verifiable Credential</text>
+          <text class="node-sub" x="570" y="378">Signed W3C document</text>
+          <text class="node-sub" x="570" y="392">JSON-LD / SD-JWT</text>
+
+          <rect class="node" x="690" y="330" width="180" height="80" fill="#4a2b30" stroke="#c75252"/>
+          <text class="node-label" x="780" y="360">Mimoto BFF</text>
+          <text class="node-sub" x="780" y="378">Backend for frontend,</text>
+          <text class="node-sub" x="780" y="392">silent push to enclave</text>
+
+          <rect class="node" x="900" y="330" width="160" height="80" fill="#4a2b30" stroke="#c75252"/>
+          <text class="node-label" x="980" y="360">KMS / HSM</text>
+          <text class="node-sub" x="980" y="378">Ed25519 / RS256</text>
+          <text class="node-sub" x="980" y="392">signing keys</text>
+
+          <!-- inside zone 2 arrows -->
+          <path class="arrow" d="M 240 370 L 268 370"/>
+          <path class="arrow" d="M 450 370 L 478 370"/>
+          <path class="arrow" d="M 660 370 L 688 370"/>
+          <path class="arrow" d="M 410 410 L 410 430 L 980 430 L 980 410" stroke-dasharray="4 4"/>
+
+          <!-- public key down -->
+          <path class="arrow" d="M 555 450 L 555 510"/>
+          <text class="arrow-label" x="565" y="485">Public key / JWKS</text>
+
+          <!-- Zone 3: Gate entrance -->
+          <rect class="zone" x="20" y="510" width="1060" height="150" fill="#1f3a32" stroke="#3a9a7a"/>
+          <text class="zone-label" x="40" y="532">Gate entrance — verifier device</text>
+          <text class="zone-sub" x="40" y="548">Fully offline-capable — no internet required at the gate</text>
+
+          <rect class="node" x="60" y="570" width="170" height="70" fill="#2a4d44" stroke="#5cb59c"/>
+          <text class="node-label" x="145" y="600">Inji Verify</text>
+          <text class="node-sub" x="145" y="620">Scan QR / BLE</text>
+
+          <rect class="node" x="260" y="570" width="200" height="70" fill="#2a4d44" stroke="#5cb59c"/>
+          <text class="node-label" x="360" y="600">Signature check</text>
+          <text class="node-sub" x="360" y="620">Offline, uses public key</text>
+
+          <rect class="node" x="490" y="570" width="200" height="70" fill="#2a4d44" stroke="#5cb59c"/>
+          <text class="node-label" x="590" y="600">1:1 face match</text>
+          <text class="node-sub" x="590" y="620">Live vs. stored selfie</text>
+
+          <rect class="node" x="720" y="570" width="160" height="70" fill="#2d6149" stroke="#7adba0"/>
+          <text class="node-label" x="800" y="600">Access</text>
+          <text class="node-sub" x="800" y="620">Granted</text>
+
+          <path class="arrow" d="M 230 605 L 258 605"/>
+          <path class="arrow" d="M 460 605 L 488 605"/>
+          <path class="arrow" d="M 690 605 L 718 605"/>
+
+        </svg>
+      </div>
+
+      <h3>Trust boundaries</h3>
+      <table>
+        <thead><tr><th>Boundary</th><th>What crosses</th><th>How it's protected</th></tr></thead>
+        <tbody>
+          <tr><td>App ↔ Backend</td><td>OpenID4VCI credential request &amp; offer; selfie upload</td><td>mTLS over HTTPS · DPoP-bound access token · client attestation</td></tr>
+          <tr><td>Backend ↔ KMS</td><td>VC payload to sign</td><td>Key never leaves HSM/KMS; sign-only API; key ID rotation</td></tr>
+          <tr><td>Backend ↔ Verifier device</td><td>JWKS public-key distribution (pre-event)</td><td>Code-signed verifier app; pinned JWKS; daily TTL on cached keys</td></tr>
+          <tr><td>Mobile ↔ Gate (offline)</td><td>Claim 169 QR or BLE-carried VC</td><td>CWT/JWS signature verifies offline; nothing else trusted</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. INJI CERTIFY -->
+    <section id="inji-certify">
+      <h2>4. Inji Certify — the issuer <a href="#inji-certify" class="anchor-link">#</a></h2>
+      <p>Inji Certify is the OpenID4VCI-compliant credential issuer. It takes raw ticketing data plus a verified selfie, applies your credential schema, signs the result with your private key, and exposes it for download by the embedded wallet.</p>
+
+      <div class="kv">
+        <div class="k">Type</div><div>Spring Boot microservice (Java 21)</div>
+        <div class="k">Protocol</div><div>OpenID4VCI draft 13 (also supports draft 11) · W3C VC 1.1 &amp; 2.0</div>
+        <div class="k">Credential formats</div><div><code>ldp_vc</code> (JSON-LD), <code>vc+sd-jwt</code> / <code>dc+sd-jwt</code>, <code>mso_mdoc</code> (mDL-style, partial)</div>
+        <div class="k">Signing algorithms</div><div>RS256, PS256, ES256, ES256K, Ed25519, RsaSignature2018, Ed25519Signature2018/2020</div>
+        <div class="k">Modes</div><div><strong>DataProvider</strong> — fetches raw data &amp; signs · <strong>VCIssuance</strong> — proxies a pre-built VC from another source</div>
+        <div class="k">Base URL</div><div><code>/v1/certify</code></div>
+        <div class="k">Repo</div><div>github.com/mosip/inji-certify · Stoplight: mosip.stoplight.io/docs/inji-certify</div>
+      </div>
+
+      <h3>Plugin architecture</h3>
+      <p>Inji Certify exposes two plugin extension points so you don't have to fork the issuer to support a custom credential type:</p>
+      <ul>
+        <li><strong>Data Provider Plugins</strong> — fetch source data (Postgres, CSV, your ticketing API), apply the credential template, and return a signable payload. <em>You will write one for the ticketing data source.</em></li>
+        <li><strong>VC Issuance Plugins</strong> — handle the retrieval &amp; alignment of pre-existing VCs from external systems. Useful if a partner federation issues a foundational ID you want to wrap.</li>
+      </ul>
+
+      <h3>Key REST endpoints</h3>
+      <p>Inji Certify implements the OpenID4VCI server-side endpoints plus the issuer-metadata and well-known discovery endpoints. The verifiable credential is fetched by the wallet using a JWT proof of holder key possession.</p>
+
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/.well-known/openid-credential-issuer</code></td><td>GET</td><td>Issuer metadata — supported credentials, formats, cryptographic suites</td></tr>
+          <tr><td><code>/.well-known/oauth-authorization-server</code></td><td>GET</td><td>Auth-server metadata (typically pointing at eSignet or your IdP)</td></tr>
+          <tr><td><code>/v1/certify/issuance/credential</code></td><td>POST</td><td>Wallet requests a credential with a JWT proof &amp; access token; receives signed VC</td></tr>
+          <tr><td><code>/v1/certify/issuance/credential_offer</code></td><td>POST</td><td>Server-side: create a pre-authorized credential offer URI for an enrolled user</td></tr>
+          <tr><td><code>/v1/certify/system-info</code></td><td>GET</td><td>Health / build / supported plugin info</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>Endpoint paths may differ slightly between Certify versions.</strong> Treat the Stoplight reference at <a href="https://mosip.stoplight.io/docs/inji-certify">mosip.stoplight.io/docs/inji-certify</a> as the canonical contract for the version you pin. The paths above are accurate for v0.14.x.
+      </div>
+
+      <h3>Sample: requesting a credential (wallet-side, what the VCI Client does)</h3>
+<pre><code>POST /v1/certify/issuance/credential HTTP/1.1
+Host: certify.yourdomain.com
+Authorization: Bearer eyJhbGciOiJSUzI1...   # access_token from authorization server
+Content-Type: application/json
+
+{
+  "format": "vc+sd-jwt",
+  "credential_definition": {
+    "type": ["VerifiableCredential", "EventTicketCredential"]
+  },
+  "proof": {
+    "proof_type": "jwt",
+    "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9wZW5pZDR2Y2ktcHJvb2Yral..."
+  }
+}</code></pre>
+
+      <p>Response is a signed credential ready to be stored in the secure enclave:</p>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "credential": "eyJ0eXAiOiJ2YytzZC1qd3QiLCJhbGciOiJFZERTQSIsImtpZCI6...",
+  "c_nonce": "8a4f...",
+  "c_nonce_expires_in": 300
+}</code></pre>
+
+      <h3>Deploying Inji Certify</h3>
+      <p>Two supported modes: local Docker-Compose for dev, and a Helm chart for production Kubernetes. Custom plugin deployment is documented at <a href="https://github.com/mosip/inji-certify/blob/master/docs/Custom-Plugin-K8s.md">Custom-Plugin-K8s.md</a>.</p>
+    </section>
+
+    <!-- 5. VCI CLIENT -->
+    <section id="vci-client">
+      <h2>5. Inji VCI Client SDK — the silent wallet <a href="#vci-client" class="anchor-link">#</a></h2>
+      <p>The VCI Client is the wallet-side counterpart to Inji Certify. Embedded into your existing ticketing app, it carries out the OpenID4VCI credential download flow without ever showing wallet UI to the user.</p>
+
+      <div class="kv">
+        <div class="k">Platforms</div><div>Kotlin (Android) · Swift (iOS) · also React Native via JS bridges</div>
+        <div class="k">Specs</div><div>OpenID4VCI drafts 11 &amp; 13 · PKCE OAuth 2.0 (RFC 7636) · DPoP optional</div>
+        <div class="k">Flows supported</div><div>Issuer-initiated (Credential Offer) · Wallet-initiated (Trusted Issuer)</div>
+        <div class="k">Formats</div><div><code>ldp_vc</code> · <code>mso_mdoc</code> · <code>vc+sd-jwt</code> / <code>dc+sd-jwt</code></div>
+        <div class="k">Storage</div><div>Caller's responsibility — recommend Android Keystore / iOS Secure Enclave</div>
+        <div class="k">Repos</div><div>github.com/inji/inji-vci-client (Kotlin) · github.com/inji/inji-vci-client-ios-swift (Swift)</div>
+      </div>
+
+      <h3>Install</h3>
+      <div class="codetabs">
+        <div class="tabbar">
+          <div class="tab active">Android (Gradle)</div>
+          <div class="tab">iOS (Swift PM)</div>
+        </div>
+<pre><code>// settings.gradle.kts
+dependencyResolutionManagement {
+  repositories {
+    mavenCentral()
+    maven { url = uri("https://maven.pkg.github.com/inji/inji-vci-client") }
+  }
+}
+
+// app/build.gradle.kts
+dependencies {
+  implementation("io.mosip:inji-vci-client:0.7.0")
+}</code></pre>
+      </div>
+
+      <h3>Sample: download a credential silently after purchase</h3>
+<pre><code>// Kotlin — runs inside your post-purchase callback in the ticketing app
+import io.mosip.vciclient.VCIClient
+import io.mosip.vciclient.dto.IssuerMetaData
+import io.mosip.vciclient.dto.CredentialResponse
+
+suspend fun downloadTicketCredential(
+    accessToken: String,
+    proofJwt: String
+): CredentialResponse? {
+    val issuerMeta = IssuerMetaData(
+        credentialAudience  = "https://certify.yourdomain.com",
+        credentialEndpoint  = "https://certify.yourdomain.com/v1/certify/issuance/credential",
+        downloadTimeoutInMs = 20_000,
+        credentialType      = arrayOf("VerifiableCredential", "EventTicketCredential"),
+        credentialFormat    = CredentialFormat.LDP_VC
+    )
+
+    return VCIClient("ticketing-app").requestCredential(
+        issuerMeta,
+        proofJwt,
+        accessToken
+    )
+}</code></pre>
+
+      <p>The <code>proofJwt</code> is a holder-bound JWT (alg ES256/Ed25519) carrying the issuer's <code>c_nonce</code> in its <code>nonce</code> claim and the credential issuer URL in <code>aud</code>. The library handles the request/response wire format; you handle key generation, signing, and where you place the downloaded credential after this returns.</p>
+
+      <h3>Error handling</h3>
+      <p>The library raises typed exceptions with codes of the form <code>VCI-XXX</code> — e.g., <code>VCI-001</code> (network), <code>VCI-006</code> (invalid_proof), <code>VCI-009</code> (invalid_token). You'll want a wrapper that maps these into your app's user-friendly messaging and retry logic.</p>
+
+      <details>
+        <summary>Where to store the downloaded VC on Android</summary>
+        <p>Encrypt the JWS or JSON-LD blob with an AES key wrapped by an Android Keystore key (<code>KeyProperties.KEY_ALGORITHM_AES + KEY_GENERATOR_RSA</code>). The Keystore key should require <code>setUserAuthenticationRequired(false)</code> for the silent UX, but <code>setIsStrongBoxBacked(true)</code> on supported devices.</p>
+      </details>
+    </section>
+
+    <!-- 6. MIMOTO -->
+    <section id="mimoto">
+      <h2>6. Mimoto — Backend-for-Frontend <a href="#mimoto" class="anchor-link">#</a></h2>
+      <p>Mimoto is the bridge between the embedded VCI Client SDK and your private Inji Certify deployment. It collapses what would otherwise be three or four backend calls (auth, issuer discovery, credential pull, status) into a small, mobile-optimised API surface.</p>
+
+      <div class="kv">
+        <div class="k">Type</div><div>Spring Boot BFF (Backend-for-Frontend)</div>
+        <div class="k">Repo</div><div>github.com/mosip/mimoto</div>
+        <div class="k">Stoplight</div><div>mosip.stoplight.io/docs/mimoto</div>
+        <div class="k">Responsibilities</div><div>Wallet auth (eSignet/IdP proxy) · Credential download · Wallet-binding · Default config delivery · Activation OTPs</div>
+      </div>
+
+      <h3>What Mimoto does for the ticketing app</h3>
+      <ol>
+        <li><strong>Issues a credential offer</strong> — on successful purchase the ticketing backend asks Mimoto to mint a one-time pre-authorized credential offer URL for the buyer's app.</li>
+        <li><strong>Brokers the auth token exchange</strong> — the embedded SDK exchanges the pre-auth code for an access token via Mimoto, which proxies to the configured authorization server (eSignet, Auth0, Cognito, etc.).</li>
+        <li><strong>Wallet binding</strong> — links the device's holder public key to the user record so future credentials can be re-issued silently.</li>
+        <li><strong>Status &amp; revocation</strong> — exposes <code>/credentials/{id}/status</code> so the ticketing UI can show "Verified," "Revoked," or "Pending" badges.</li>
+      </ol>
+
+      <h3>Indicative endpoint set (proxied through Mimoto)</h3>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/issuers</code></td><td>GET</td><td>List of configured issuers + their metadata</td></tr>
+          <tr><td><code>/issuers/{id}/credential-types</code></td><td>GET</td><td>Supported credential types per issuer (e.g., <code>EventTicketCredential</code>)</td></tr>
+          <tr><td><code>/credentialshare/request</code></td><td>POST</td><td>Trigger a credential offer push for an enrolled user</td></tr>
+          <tr><td><code>/binding/wallet-binding</code></td><td>POST</td><td>Bind a holder public key to the user identity</td></tr>
+          <tr><td><code>/binding/binding-otp</code></td><td>POST</td><td>Generate the OTP that authorises the binding</td></tr>
+          <tr><td><code>/credentials/download</code></td><td>POST</td><td>Convenience wrapper around Inji Certify's credential endpoint</td></tr>
+        </tbody>
+      </table>
+
+      <p>Pin the version of Mimoto your tickets depend on — its API surface still evolves between minor releases. Lock the contract by checking the Stoplight definition into your repo as an OpenAPI doc and using a code-gen step against it.</p>
+    </section>
+
+    <!-- 7. INJI VERIFY -->
+    <section id="inji-verify">
+      <h2>7. Inji Verify — the verifier <a href="#inji-verify" class="anchor-link">#</a></h2>
+      <p>Inji Verify provides two things you need at the gate: (a) an <strong>OpenID4VP backend</strong> that handles the cross-device presentation handshake, and (b) a <strong>React SDK</strong> with drop-in components for relying parties. For pure offline gate scanning you can also use the Verify libraries standalone in a custom Android/iOS gate app.</p>
+
+      <div class="kv">
+        <div class="k">SDK</div><div><code>@mosip/react-inji-verify-sdk</code> (npm) — React 18+ &amp; TypeScript</div>
+        <div class="k">Backend</div><div><code>inji-verify-service</code> — Spring Boot implementing OpenID4VP</div>
+        <div class="k">Protocols</div><div>OpenID4VP · W3C Verifiable Presentations · Presentation Exchange (PEX)</div>
+        <div class="k">Repos</div><div>github.com/mosip/inji-openid4vp · github.com/inji/inji-openid4vp-ios-swift</div>
+      </div>
+
+      <h3>Online verification (relying-party React app)</h3>
+<pre><code>// gate-relying-party/src/App.tsx
+import { OpenID4VPVerification } from "@mosip/react-inji-verify-sdk";
+
+export default function Gate() {
+  const handleVpProcessed = (result) =&gt; {
+    // result.verified === true and result.claims.age_at_least_18 === true
+    if (result.verified &amp;&amp; result.claims.age_at_least_18) {
+      grantEntry(result.claims.ticket_id);
+    } else {
+      denyEntry(result.errors);
+    }
+  };
+
+  return (
+    &lt;OpenID4VPVerification
+      verifyServiceUrl="https://verify.yourdomain.com"
+      presentationDefinitionId="event-ticket-18plus"
+      onVpProcessed={handleVpProcessed}
+      onQrCodeExpired={() =&gt; refreshQR()}
+      onError={(e) =&gt; showError(e)}
+      triggerElement={&lt;button&gt;Scan ticket&lt;/button&gt;}
+    /&gt;
+  );
+}</code></pre>
+
+      <h3>Custom Presentation Definition (in-line)</h3>
+<pre><code>const definition = {
+  id: "event-ticket-18plus",
+  purpose: "Verify ticket validity and age 18+",
+  format: { "vc+sd-jwt": { alg: ["ES256", "EdDSA"] } },
+  input_descriptors: [{
+    id: "ticket_credential",
+    constraints: {
+      fields: [
+        { path: ["$.vct"], filter: { const: "EventTicketCredential" } },
+        { path: ["$.age_at_least_18"], filter: { const: true } }
+      ]
+    }
+  }]
+};
+
+&lt;OpenID4VPVerification
+  verifyServiceUrl="https://verify.yourdomain.com"
+  presentationDefinition={definition}
+  onVpProcessed={handleVpProcessed}
+/&gt;</code></pre>
+
+      <div class="callout">
+        <strong>Use <code>presentationDefinitionId</code> or <code>presentationDefinition</code>, not both.</strong> Defining server-side definitions (by ID) makes them easier to update without re-deploying gate clients.
+      </div>
+
+      <h3>Offline-only mode (Android gate app)</h3>
+      <p>For pure offline gates, skip the OpenID4VP flow entirely and build a thin Android app that:</p>
+      <ol>
+        <li>Pre-loads the issuer's JWKS at provisioning time (signed binary distribution).</li>
+        <li>Scans a Claim 169 QR using PixelPass-decode.</li>
+        <li>Verifies the embedded CWT or JWS signature against the pinned JWKS.</li>
+        <li>Extracts the photo bytes and runs a TFLite face-match against the live camera frame.</li>
+        <li>Renders pass/fail.</li>
+      </ol>
+      <p>This path does not require the verify service backend at runtime.</p>
+    </section>
+
+    <!-- 8. PIXELPASS -->
+    <section id="pixelpass">
+      <h2>8. PixelPass &amp; the Claim 169 standard <a href="#pixelpass" class="anchor-link">#</a></h2>
+      <p>PixelPass is what makes the offline gate work. It packages a signed VC plus a compressed identity photo into a CBOR map (Claim 169), then encodes it as a base45 string that fits in a printable QR code.</p>
+
+      <div class="kv">
+        <div class="k">JS package</div><div><code>@mosip/pixelpass</code></div>
+        <div class="k">Maven</div><div><code>io.mosip:pixelpass:0.8.0</code></div>
+        <div class="k">iOS</div><div>github.com/inji/pixelpass-ios-swift</div>
+        <div class="k">Pipeline</div><div>JSON → zlib (level 9) → CBOR encode → base45 → QR</div>
+        <div class="k">Reverse</div><div>QR → base45 decode → CBOR decode → zlib inflate → JSON</div>
+      </div>
+
+      <h3>Generate a QR data payload</h3>
+<pre><code>// In your mobile app (TS/JS) or web ticket viewer
+import { generateQRData, generateQRCode } from "@mosip/pixelpass";
+
+const claim169Payload = {
+  "1": "TKT-2026-001",          // ID
+  "2": "1.0",                   // Version
+  "3": "eng",                   // Language
+  "4": "Jane Doe",              // Full Name
+  "8": "19960412",              // Date of Birth (YYYYMMDD) — optional
+  "13": "AU",                   // Nationality (ISO 3166-2)
+  "16": compressedSelfieHex,    // Binary Image
+  "17": 1                       // Image format: 1=JPEG, 2=JPEG2000, 3=AVIF, 4=WEBP
+};
+
+// Wrap with the signed VC envelope (signed by Inji Certify)
+const envelope = JSON.stringify({
+  vc: signedVcJws,
+  identity: claim169Payload
+});
+
+const base45String = generateQRData(envelope, "ticket-v1");
+const qrPngBase64  = await generateQRCode(envelope, 6, "M"); // version 6, ECC M</code></pre>
+
+      <h3>Decode + verify on the gate device</h3>
+<pre><code>// Android (Kotlin) inside the gate scanner app
+import io.mosip.pixelpass.PixelPass
+import io.mosip.pixelpass.cwt.CwtVerifier
+
+val pixelPass = PixelPass()
+val decoded   = pixelPass.decode(scannedQrString)   // returns JSON String
+
+// decoded => { "vc": "<jws>", "identity": { "16": "<photo bytes>", ... } }
+val envelope  = Json.decodeFromString&lt;Envelope&gt;(decoded)
+
+val isSignatureValid = CwtVerifier(preloadedIssuerJwks).verify(envelope.vc)
+val identityClaims   = envelope.identity
+val photoBytes       = identityClaims["16"]   // pass to face matcher</code></pre>
+
+      <h3>The Claim 169 CBOR map</h3>
+      <p>Claim 169 is an IANA-registered CWT claim (key <code>169</code>, value type <code>map</code>) maintained by MOSIP. It carries identity data for offline interoperability — see the <a href="https://docs.mosip.io/1.2.0/readme/standards-and-specifications/mosip-standards/169-qr-code-specifications-1.0.0.md">MOSIP standard</a> for the canonical definition.</p>
+
+      <table>
+        <thead><tr><th>#</th><th>Type</th><th>Attribute</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>tstr</td><td>ID</td><td>Use your <code>ticket_id</code></td></tr>
+          <tr><td>2</td><td>tstr</td><td>Version</td><td><code>"1.0"</code></td></tr>
+          <tr><td>3</td><td>tstr</td><td>Language</td><td>ISO 639-3 three-letter code</td></tr>
+          <tr><td>4–7</td><td>tstr</td><td>Names</td><td>Full / First / Middle / Last</td></tr>
+          <tr><td>8</td><td>tstr</td><td>DOB</td><td>YYYYMMDD — <em>omit for privacy</em>, use age claim instead</td></tr>
+          <tr><td>9</td><td>tstr</td><td>Gender</td><td>1=M, 2=F, 3=Other</td></tr>
+          <tr><td>13</td><td>tstr</td><td>Nationality</td><td>ISO 3166-2</td></tr>
+          <tr><td>16</td><td>tstr</td><td>Binary Image</td><td>Compressed selfie</td></tr>
+          <tr><td>17</td><td>int</td><td>Image Format</td><td>1=JPEG, 2=JPEG2000, 3=AVIF, 4=WEBP</td></tr>
+          <tr><td>19–99</td><td>—</td><td>Reserved</td><td>For future MOSIP attributes — don't use</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>For ticketing, you typically use only a small subset</strong> — ID (your ticket_id), Full Name (display), and the binary image. The <code>age_at_least_18</code> boolean lives in the wrapped VC payload, not in Claim 169.
+      </div>
+
+      <h3>Size budgeting</h3>
+      <p>QR version 40 can hold ~2.9 KB of binary data at error-correction level L. Allocate roughly:</p>
+      <ul>
+        <li>~1.5–2.0 KB for the compressed selfie (200×200 JPEG, quality 35–45)</li>
+        <li>~400–600 B for the signed VC (SD-JWT with selective disclosure)</li>
+        <li>~50 B for ticket metadata (ID, event, seat)</li>
+      </ul>
+      <p>If you can't fit everything, drop to QR version 25 + BLE fallback for high-resolution gate scanners. The PRD's "Plan B" specifically calls out BLE as the alternate channel.</p>
+    </section>
+
+    <!-- 9. FACE MATCH -->
+    <section id="face-match">
+      <h2>9. The 1:1 on-device face matcher <a href="#face-match" class="anchor-link">#</a></h2>
+      <p>This isn't a MOSIP component, but it's the final piece that closes the loop between "this ticket is signed by us" and "this is the person we issued it to." It runs entirely on the gate device.</p>
+
+      <h3>Choice of model</h3>
+      <table>
+        <thead><tr><th>Model</th><th>Size</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>MobileFaceNet (TFLite)</td><td>~5 MB</td><td>Fastest, recommended for cheap Android gate scanners</td></tr>
+          <tr><td>FaceNet (TFLite)</td><td>~22 MB</td><td>Higher accuracy, slower; OK for ticket-counter PoS terminals</td></tr>
+          <tr><td>ArcFace MobileNet</td><td>~13 MB</td><td>Best LFW accuracy; needs newer Android chips</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Verification flow</h3>
+<pre><code>// pseudo-code at the gate
+val storedSelfieBytes = claim169["16"] as ByteArray
+val livePhotoBytes    = camera.captureJpeg()
+
+val embA = embed(storedSelfieBytes)   // 128-dim float vector
+val embB = embed(livePhotoBytes)
+val cosine = cosineSimilarity(embA, embB)
+
+if (cosine > FACE_MATCH_THRESHOLD) grantEntry() else denyEntry()</code></pre>
+
+      <div class="callout warn">
+        <strong>Threshold tuning is operational.</strong> Tune the cosine threshold against a real enrolment dataset under venue lighting. A 0.70 threshold on MobileFaceNet typically gives ~0.1% FAR / ~3% FRR. Add a "second-try with manual override" pathway for false rejects to keep the queue moving.
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 10. FLOW: PURCHASE -->
+    <section id="flow-purchase">
+      <h2>10. Plan A — Purchase &amp; auto-issuance <a href="#flow-purchase" class="anchor-link">#</a></h2>
+      <p>From "tap Buy" to "ticket has a Verified badge" — no wallet UI is ever shown to the user.</p>
+
+      <div class="seq">
+<span class="actor">[Mobile App]</span>           <span class="actor">[Ticketing API]</span>     <span class="actor">[Mimoto BFF]</span>   <span class="actor">[Inji Certify]</span>   <span class="actor">[Secure Enclave]</span>
+     |                          |                       |                  |                       |
+     | POST /orders             |                       |                  |                       |
+     |─────────<span class="arrow">────────────►</span>|                       |                  |                       |
+     |                          | Payment, seat,        |                  |                       |
+     |                          | Shadow ID created     |                  |                       |
+     |                          |─────────────┐         |                  |                       |
+     | 200 order + selfie req   |             │         |                  |                       |
+     |◄<span class="arrow">─────────────────────</span>|             │         |                  |                       |
+     |                          |             │         |                  |                       |
+     | <span class="note">Camera: live selfie</span>  |             │         |                  |                       |
+     |                          |             │         |                  |                       |
+     | POST /orders/{id}/selfie |             │         |                  |                       |
+     |─────────<span class="arrow">────────────►</span>|             │         |                  |                       |
+     |                          |─POST /credentialshare/request──<span class="arrow">───►</span>|                       |
+     |                          |             │         |─POST /issuance/credential_offer──<span class="arrow">─►</span>|                       |
+     |                          |             │         |◄<span class="arrow">─── offer URI + pre_auth_code ───</span>|                       |
+     |                          |◄<span class="arrow">──────────── offer URI ──────────</span>|                  |                       |
+     |◄<span class="arrow">─── push notif: offer URI ─</span>|             │         |                  |                       |
+     |                          |             │         |                  |                       |
+     | <span class="actor">[VCI Client SDK]</span> kicks in     |         |                  |                       |
+     |                          |             │         |                  |                       |
+     | POST /token (PKCE)       |             │         |                  |                       |
+     |─────────────────────────<span class="arrow">────────────►</span>|                  |                       |
+     |◄<span class="arrow">───────────── access_token ─────────────</span>|                  |                       |
+     |                          |             │         |                  |                       |
+     | POST /v1/certify/issuance/credential   │         |                  |                       |
+     | (proof_jwt + access_token)             │         |                  |                       |
+     |─────────────────────────────────────────────────────<span class="arrow">────────►</span>|                       |
+     |                          |             │         |                  |─sign with Ed25519──┐  |
+     |                          |             │         |                  |                    │  |
+     |◄<span class="arrow">───────────────── signed VC (SD-JWT) ──────────────────────────</span>|  |
+     |                          |             │         |                  |                    │  |
+     | store encrypted          |             │         |                  |                    │  |
+     |─────────────────────────────────────────────────────────────────────────<span class="arrow">────►</span>|
+     |                          |             │         |                  |                       |
+     | UI: ticket → "Verified"  |             │         |                  |                       |
+      </div>
+
+      <h3>What you implement vs. what MOSIP gives you</h3>
+      <table>
+        <thead><tr><th>You write</th><th>MOSIP provides</th></tr></thead>
+        <tbody>
+          <tr><td>Order &amp; payment flow + Shadow ID generation</td><td>—</td></tr>
+          <tr><td>Selfie capture UI in the app</td><td>—</td></tr>
+          <tr><td>Selfie-upload endpoint that calls Mimoto</td><td>Mimoto BFF (the call target)</td></tr>
+          <tr><td>Data Provider plugin that maps Ticketing API → VC payload</td><td>Plugin interface + Inji Certify signing path</td></tr>
+          <tr><td>Glue code around the VCI Client SDK in your app</td><td>VCI Client SDK</td></tr>
+          <tr><td>Push notification carrying the credential offer URI</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 11. AGE VERIFICATION FLOW -->
+    <section id="flow-age">
+      <h2>11. Age-verification flow <a href="#flow-age" class="anchor-link">#</a></h2>
+      <p>The PRD calls for a privacy-first age check that issues only the boolean claim — not the actual birthdate. This is implemented as a one-time onboarding step before the credential is signed.</p>
+
+      <ol>
+        <li><strong>Compliance trigger</strong> — the ticketing API marks the order as <code>requires_age_verify: true</code> when the event is 18+. The app surfaces a single-screen modal: <em>"Verify your age (18+) to issue your digital pass."</em></li>
+        <li><strong>ID scan</strong> — embedded camera captures a driver's licence or passport. Use the platform-native document scanner (ML Kit on Android, VisionKit on iOS) for the document cropping. <em>The image goes straight to your backend over TLS — it is never stored in the app beyond the network call.</em></li>
+        <li><strong>Live selfie + 1:1 match</strong> — the same selfie used for the VC is matched against the document portrait using FaceNet/MobileFaceNet. Same threshold rules as the gate.</li>
+        <li><strong>OCR &amp; age math</strong> — your backend runs OCR (AWS Textract, Google Vision, or Tesseract for self-hosted) to extract the date-of-birth. A simple comparator computes <code>age_at_least_18 = (today − dob) ≥ 18 years</code>. The raw ID image and DOB are then <strong>discarded</strong>.</li>
+        <li><strong>VC issuance with selective disclosure</strong> — Inji Certify signs an SD-JWT containing <code>age_at_least_18: true</code> and <code>photo_hash</code>, with all other identity attributes excluded. Selective disclosure means the verifier can ask for the age claim without ever seeing other claims that might have existed.</li>
+      </ol>
+
+      <div class="callout">
+        <strong>Why an SD-JWT and not a plain JSON-LD VC?</strong> SD-JWT (selective-disclosure JWT) is purpose-built for "prove this claim is true without revealing anything else." Inji Certify supports it natively as <code>vc+sd-jwt</code>. For age verification it's the right tool.
+      </div>
+
+      <h3>Backend logic engine (Python sketch)</h3>
+<pre><code>from datetime import date
+from your_org.ocr import extract_dob
+from your_org.face_match import score
+from your_org.mimoto import request_credential_offer
+
+def verify_age(order_id: str, id_image_bytes: bytes, selfie_image_bytes: bytes) -> dict:
+    # 1. face-match the ID portrait vs. the live selfie
+    similarity = score(id_image_bytes, selfie_image_bytes)
+    if similarity &lt; 0.70:
+        return {"ok": False, "reason": "FACE_MISMATCH"}
+
+    # 2. OCR
+    dob = extract_dob(id_image_bytes)
+    if not dob:
+        return {"ok": False, "reason": "OCR_FAILED"}
+
+    is_adult = (date.today() - dob).days &gt;= 18 * 365.25
+    if not is_adult:
+        return {"ok": False, "reason": "UNDER_18"}
+
+    # 3. discard raw ID immediately
+    id_image_bytes = None
+
+    # 4. request the VC offer from Mimoto
+    offer = request_credential_offer(
+        order_id=order_id,
+        claims={"age_at_least_18": True, "photo_hash": sha256(selfie_image_bytes)}
+    )
+    return {"ok": True, "offer_uri": offer.uri}</code></pre>
+    </section>
+
+    <!-- 12. ONLINE GATE -->
+    <section id="flow-gate-online">
+      <h2>12. Online gate entry <a href="#flow-gate-online" class="anchor-link">#</a></h2>
+      <p>When the venue has connectivity, the gate uses the OpenID4VP cross-device flow. The gate device shows a QR, the holder's app scans it, presents the credential over a back-channel, the verify service evaluates the presentation, and the result is pushed back to the gate UI in real time.</p>
+
+      <div class="seq">
+<span class="actor">[Gate UI]</span>      <span class="actor">[inji-verify-service]</span>      <span class="actor">[Mobile App]</span>      <span class="actor">[Secure Enclave]</span>
+   |                |                              |                 |
+   | render QR     <span class="arrow">─►</span>|                              |                 |
+   |◄<span class="arrow">─── nonce+def ─</span>|                              |                 |
+   |                |                              |                 |
+   |       (gate displays QR; user opens app)       |                 |
+   |                |                              | scan QR         |
+   |                |                              |◄<span class="arrow">─────────────</span>|
+   |                | GET /presentation-request  ◄<span class="arrow">─</span>|                 |
+   |                |─send nonce+definition──<span class="arrow">────►</span>|                 |
+   |                |                              |─resolve VC──<span class="arrow">───►</span>|
+   |                |                              |◄<span class="arrow">─── matched VC ─</span>|
+   |                |                              | build VP        |
+   |                |                              | sign w/ holder  |
+   |                |◄─ POST /vp/respond ──────────|                 |
+   |                |  (verify sig + claim)        |                 |
+   | <span class="arrow">SSE: result</span> ◄|                              |                 |
+   | GREEN ✓        |                              |                 |
+      </div>
+
+      <p>Implementation-side, the gate is just an <code>OpenID4VPVerification</code> React component with an <code>onVpProcessed</code> callback (see <a href="#inji-verify">section 7</a>). The verify service handles the heavy crypto.</p>
+    </section>
+
+    <!-- 13. OFFLINE GATE -->
+    <section id="flow-gate-offline">
+      <h2>13. Plan B — Offline gate (this is where it shines) <a href="#flow-gate-offline" class="anchor-link">#</a></h2>
+      <p>When the venue Wi-Fi or central server is down, the system enters its most powerful state: every cryptographic check happens locally, against keys pre-loaded on the gate device.</p>
+
+      <div class="seq">
+<span class="actor">[Holder phone]</span>             <span class="actor">[Gate device]</span>
+       |                              |
+       | show Claim 169 QR            |
+       |                              | <span class="actor">Inji Verify (offline mode)</span>
+       |                              |
+       |                          ┌─── scan QR
+       |                          │
+       |                          ├─ <span class="actor">PixelPass.decode()</span>
+       |                          │   base45 → CBOR → zlib inflate → JSON
+       |                          │
+       |                          ├─ verify JWS/CWT signature
+       |                          │   against pre-loaded JWKS
+       |                          │   (your issuer's Ed25519 public key)
+       |                          │
+       |                          ├─ extract claims:
+       |                          │     ticket_id, age_at_least_18, photo_hash
+       |                          │
+       |                          ├─ extract image bytes from Claim 169 #16
+       |                          │
+       |                          ├─ capture live frame from camera
+       |                          │
+       |                          ├─ <span class="actor">TFLite face-match</span>
+       |                          │   cosine(stored, live) &gt; 0.70 ?
+       |                          │
+       |                          ├─ if both checks pass: ✓ GRANT
+       |                          └─ else: ✗ DENY (with reason)
+       |                              |
+       |                              | <span class="note">No network call. Anywhere. Ever.</span>
+      </div>
+
+      <h3>Why this works without internet</h3>
+      <ul>
+        <li><strong>Signature trust is self-contained</strong> — the JWS in the QR was signed by your issuer's private key. The gate device has the matching public key. Math is enough.</li>
+        <li><strong>Photo trust is in the QR</strong> — the binary image is inside the signed envelope, so tampering invalidates the signature.</li>
+        <li><strong>Identity binding is enforced at the gate</strong> — face-match against the embedded photo prevents resale of a valid QR.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>This is the architectural win.</strong> The exact same code path runs whether you have full venue Wi-Fi or zero internet. The online path is just "offline + an extra revocation check against your status list." Build offline-first, layer online on top.
+      </div>
+
+      <h3>Revocation considerations</h3>
+      <p>An offline-verifiable credential cannot consult a live revocation list. Mitigations:</p>
+      <ul>
+        <li><strong>Short-lived VCs</strong> — set <code>validUntil</code> to event date + 24h. After that the gate refuses to verify regardless.</li>
+        <li><strong>Daily JWKS + status-list refresh</strong> — gate devices pull the issuer JWKS plus an event-specific bitmap status list once per day. Bandwidth is trivial (a few KB) and gives same-day revocation.</li>
+        <li><strong>Online supplemental check</strong> — when the gate <em>does</em> have connectivity, also hit Mimoto's <code>/credentials/{id}/status</code>. Treat connectivity as a bonus, not a requirement.</li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <!-- 14. SCHEMA -->
+    <section id="schema">
+      <h2>14. Credential schema <a href="#schema" class="anchor-link">#</a></h2>
+      <p>Use a W3C VC 2.0 envelope with an <code>EventTicketCredential</code> type. Below is the canonical JSON-LD form; for the gate we emit the same as an SD-JWT for selective disclosure.</p>
+
+<pre><code>{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schemas.yourdomain.com/contexts/event-ticket-v1.jsonld"
+  ],
+  "type": ["VerifiableCredential", "EventTicketCredential"],
+  "id": "urn:uuid:8c4c8b7f-d63e-4f6a-9e3c-1a0e0b8e9aab",
+  "issuer": "did:web:certify.yourdomain.com",
+  "validFrom":  "2026-05-13T12:00:00Z",
+  "validUntil": "2026-05-15T23:59:00Z",
+  "credentialSubject": {
+    "id": "did:jwk:eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5Iiwie...",
+    "ticket_id": "TKT-2026-001",
+    "event_id":  "EVT-WORLDCUP-AU-2026",
+    "event_name": "World Cup Quarter Final",
+    "seat":      "Section A · Row 12 · Seat 14",
+    "venue":     "Marvel Stadium",
+    "age_at_least_18": true,
+    "photo_hash": "sha256-base64:r4Yk2j8/T2pZkv...",
+    "reference_selfie": "data:image/jpeg;base64,/9j/4AAQSkZ..."
+  },
+  "credentialStatus": {
+    "type":   "BitstringStatusListEntry",
+    "statusPurpose": "revocation",
+    "statusListIndex": "94567",
+    "statusListCredential": "https://certify.yourdomain.com/status/3.json"
+  },
+  "proof": {
+    "type":              "Ed25519Signature2020",
+    "created":           "2026-05-13T12:00:01Z",
+    "verificationMethod":"did:web:certify.yourdomain.com#key-1",
+    "proofPurpose":      "assertionMethod",
+    "proofValue":        "z3vSk9pE5..."
+  }
+}</code></pre>
+
+      <h3>SD-JWT representation (what flies to the gate)</h3>
+<pre><code>// Header
+{
+  "typ": "vc+sd-jwt",
+  "alg": "EdDSA",
+  "kid": "did:web:certify.yourdomain.com#key-1"
+}
+
+// Payload — claims with `_sd` are selectively-disclosable
+{
+  "iss":  "did:web:certify.yourdomain.com",
+  "iat":  1747137600,
+  "exp":  1747353599,
+  "vct":  "EventTicketCredential",
+  "sub":  "did:jwk:eyJrdHk...",
+  "_sd": [
+    "X9yH3..._t8",   // hashes of disclosable claims
+    "p1Lr2..._aQ"
+  ],
+  "ticket_id": "TKT-2026-001",
+  "age_at_least_18": true,
+  "photo_hash": "sha256-base64:r4Yk2j8/T2pZkv..."
+}
+
+// + disclosure objects appended after a tilde:
+// <jwt>~<disclosure1>~<disclosure2>~
+</code></pre>
+
+      <h3>Schema considerations</h3>
+      <ul>
+        <li><strong>Never put DOB on the wire.</strong> The whole privacy story falls apart if the gate sees a birthdate. Use <code>age_at_least_18</code> only.</li>
+        <li><strong>Photo size budget.</strong> ~6 KB JPEG keeps the SD-JWT small enough to round-trip; for QR you'll further compress to ~2 KB.</li>
+        <li><strong>Holder binding.</strong> The <code>credentialSubject.id</code> is a DID derived from the device's holder key — this is what prevents one person's VC being installed on another phone.</li>
+        <li><strong>Status list.</strong> Use the W3C BitstringStatusList (formerly StatusList2021) — cheap, batchable, and offline-cacheable.</li>
+      </ul>
+    </section>
+
+    <!-- 15. API SURFACE -->
+    <section id="api">
+      <h2>15. REST API surface (Verified-Entry façade) <a href="#api" class="anchor-link">#</a></h2>
+      <p>Wrap the entire MOSIP-lite stack behind one small REST service — the "Verified-Entry Service." That gives downstream consumer systems (AI agents, web booking flows, partner ticketing apps) a clean four-endpoint contract without ever needing to understand the underlying credentialing primitives.</p>
+
+      <table>
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/verified-entry/v1/orders</code></td><td>POST</td><td>Register a ticket order; receive a <code>shadow_id</code> and a <code>requires_age_verify</code> flag</td></tr>
+          <tr><td><code>/verified-entry/v1/orders/{id}/enroll</code></td><td>POST</td><td>Upload selfie (+ optional ID image for age flow). Returns an <code>offer_uri</code> for the wallet SDK</td></tr>
+          <tr><td><code>/verified-entry/v1/credentials/{id}/status</code></td><td>GET</td><td>Active / revoked / expired — for ticketing UI status badges</td></tr>
+          <tr><td><code>/verified-entry/v1/presentations/verify</code></td><td>POST</td><td>Server-side verification of a presented VC (online gate fallback)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>POST /orders</h3>
+<pre><code>POST /verified-entry/v1/orders
+Authorization: Bearer <service token>
+Content-Type: application/json
+
+{
+  "user_ref":  "user-87422",
+  "event_id":  "EVT-WORLDCUP-AU-2026",
+  "seat":      "A-12-14",
+  "age_restricted": true
+}
+
+→ 201 Created
+{
+  "order_id": "ord_01HX8...",
+  "shadow_id": "shadow_2c4b...",
+  "requires_age_verify": true,
+  "next_action": "POST /orders/ord_01HX8.../enroll"
+}</code></pre>
+
+      <h3>POST /orders/{id}/enroll</h3>
+<pre><code>POST /verified-entry/v1/orders/ord_01HX8.../enroll
+Content-Type: multipart/form-data
+
+  field selfie     (image/jpeg, ~6KB)
+  field id_image   (image/jpeg, optional)
+  field holder_jwk (application/json)
+
+→ 200 OK
+{
+  "credential_id": "vc_01HX8...",
+  "offer_uri":     "openid-credential-offer://?credential_offer_uri=https%3A...",
+  "expires_in":    300
+}</code></pre>
+
+      <p>The <code>offer_uri</code> gets pushed to the user's app where the embedded VCI Client SDK consumes it and silently downloads the credential.</p>
+    </section>
+
+    <!-- 16. CONFIG -->
+    <section id="config">
+      <h2>16. Configuration <a href="#config" class="anchor-link">#</a></h2>
+
+      <h3>Inji Certify properties (excerpt)</h3>
+<pre><code># certify-application.properties
+mosip.certify.identifier=did:web:certify.yourdomain.com
+mosip.certify.authorization-endpoint=https://idp.yourdomain.com/auth
+mosip.certify.token-endpoint=https://idp.yourdomain.com/token
+mosip.certify.credential-endpoint=https://certify.yourdomain.com/v1/certify/issuance/credential
+
+# Supported credential definitions
+mosip.certify.key-values.EventTicketCredential.format=vc+sd-jwt
+mosip.certify.key-values.EventTicketCredential.scope=event_ticket_vc_sd_jwt
+mosip.certify.key-values.EventTicketCredential.cryptographic_binding_methods_supported=did:jwk
+mosip.certify.key-values.EventTicketCredential.credential_signing_alg_values_supported=EdDSA,ES256
+
+# Signing key (referenced by ID; the actual key lives in your KMS/Vault)
+mosip.certify.signing.key-alias=event-issuer-2026-ed25519
+mosip.certify.signing.algorithm=EdDSA</code></pre>
+
+      <h3>Mimoto issuer mapping</h3>
+<pre><code># mimoto-issuers-config.json
+{
+  "issuers": [
+    {
+      "credential_issuer": "Ticketing-Issuer",
+      "protocol": "OpenId4VCI",
+      "client_id": "ticketing-bff",
+      "authorization_audience": "https://certify.yourdomain.com",
+      "credential_audience": "https://certify.yourdomain.com",
+      "token_endpoint": "https://idp.yourdomain.com/token",
+      "credential_endpoint": "https://certify.yourdomain.com/v1/certify/issuance/credential",
+      "credential_type": ["VerifiableCredential", "EventTicketCredential"],
+      "credential_format": "vc+sd-jwt"
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <!-- 17. PLUGIN -->
+    <section id="plugin">
+      <h2>17. Plugging in to AI &amp; existing ticketing systems <a href="#plugin" class="anchor-link">#</a></h2>
+      <p>The whole point of the façade is: any consumer system — a customer-service AI agent, a third-party booking site, a partner ticketing app, a smart-venue dashboard — talks to <strong>one</strong> service and never needs MOSIP knowledge.</p>
+
+      <h3>Integration patterns</h3>
+
+      <h4>A. Customer-service AI agent</h4>
+      <p>Your AI handles "I lost my ticket" or "Why isn't my ticket verified?" tickets. It calls:</p>
+<pre><code>// pseudo tool definition for the agent
+tool "ticket.verified_status" {
+  endpoint = "GET /verified-entry/v1/credentials/{credential_id}/status"
+  input    = { credential_id: string }
+  output   = { status: "active" | "revoked" | "expired" | "pending",
+               last_update: iso8601 }
+}
+
+tool "ticket.reissue_credential" {
+  endpoint = "POST /verified-entry/v1/credentials/{credential_id}/reissue"
+  input    = { credential_id: string, reason: string }
+  output   = { offer_uri: string }   // push to user's app
+}</code></pre>
+
+      <h4>B. AI-driven seating / upsell agent</h4>
+      <p>The agent creates an order via <code>POST /orders</code> and is told <code>requires_age_verify</code>. It then knows to ask the user for ID-verification consent before completing payment.</p>
+
+      <h4>C. Partner / white-label ticketing app</h4>
+      <p>A partner brand bundles your mobile SDK. They never touch Inji directly — they call the Verified-Entry Service. Branding, payments, and seating remain theirs. Only the <em>verified-identity layer</em> is shared.</p>
+
+      <h4>D. Smart-venue / access-control system</h4>
+      <p>An existing turnstile vendor (legacy infrared / RFID) gets a small Android scanner running the offline-gate app. The turnstile activates on a serial pulse from the scanner. No replacement of legacy hardware required.</p>
+
+      <h3>Eventing</h3>
+      <p>Emit a small set of events on a message bus (Kafka / SNS / NATS) so downstream AI systems can react:</p>
+      <table>
+        <thead><tr><th>Event</th><th>When</th><th>Useful for</th></tr></thead>
+        <tbody>
+          <tr><td><code>credential.issued</code></td><td>VC successfully signed &amp; delivered</td><td>Trigger ticket-confirmation email / push</td></tr>
+          <tr><td><code>credential.revoked</code></td><td>Refund or fraud action</td><td>Update partner caches, notify user</td></tr>
+          <tr><td><code>presentation.verified</code></td><td>Gate scan succeeded</td><td>Real-time attendance count, AI seating analytics</td></tr>
+          <tr><td><code>presentation.denied</code></td><td>Sig/face fail</td><td>Fraud monitoring</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 18. DEPLOYMENT -->
+    <section id="deployment">
+      <h2>18. Deployment topology <a href="#deployment" class="anchor-link">#</a></h2>
+
+      <div class="diagram">
+        <svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <style>
+              .ns { fill: #1d2230; stroke: #2a3142; stroke-width: 1.5; rx: 12; }
+              .ns-label { fill: #c5c9dc; font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 600; }
+              .pod { fill: #2a2f44; stroke: #5a3df0; stroke-width: 1.5; rx: 6; }
+              .pod-label { fill: #fff; font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 600; text-anchor: middle; }
+              .ext { fill: #2c3a32; stroke: #5cb59c; stroke-width: 1.5; rx: 6; }
+              .arr { stroke: #7c5cff; stroke-width: 1.5; fill: none; marker-end: url(#ah2); }
+            </style>
+            <marker id="ah2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <polygon points="0 0, 10 3, 0 6" fill="#7c5cff" />
+            </marker>
+          </defs>
+
+          <!-- Outer: VPC -->
+          <rect class="ns" x="20" y="30" width="700" height="490"/>
+          <text class="ns-label" x="36" y="52">Production VPC (your private cloud)</text>
+
+          <!-- ns: ingress -->
+          <rect class="ns" x="40" y="70" width="660" height="80" fill="#1f2434"/>
+          <text class="ns-label" x="52" y="90">Ingress &amp; gateway</text>
+          <rect class="pod" x="60" y="100" width="200" height="40"/>
+          <text class="pod-label" x="160" y="125">API Gateway (Kong/AWS)</text>
+          <rect class="pod" x="280" y="100" width="200" height="40"/>
+          <text class="pod-label" x="380" y="125">Verified-Entry façade</text>
+          <rect class="pod" x="500" y="100" width="180" height="40"/>
+          <text class="pod-label" x="590" y="125">eSignet / IdP</text>
+
+          <!-- ns: credentialing -->
+          <rect class="ns" x="40" y="170" width="660" height="120" fill="#1f2434"/>
+          <text class="ns-label" x="52" y="190">Credentialing namespace</text>
+          <rect class="pod" x="60" y="200" width="180" height="40"/>
+          <text class="pod-label" x="150" y="225">Inji Certify (×2)</text>
+          <rect class="pod" x="260" y="200" width="180" height="40"/>
+          <text class="pod-label" x="350" y="225">Mimoto BFF (×2)</text>
+          <rect class="pod" x="460" y="200" width="220" height="40"/>
+          <text class="pod-label" x="570" y="225">inji-verify-service (×2)</text>
+          <rect class="pod" x="60" y="250" width="180" height="30" fill="#3a2a3a" stroke="#a554c7"/>
+          <text class="pod-label" x="150" y="270">Postgres (HA)</text>
+          <rect class="pod" x="260" y="250" width="180" height="30" fill="#3a2a3a" stroke="#a554c7"/>
+          <text class="pod-label" x="350" y="270">Redis (cache + nonce)</text>
+          <rect class="pod" x="460" y="250" width="220" height="30" fill="#3a2a3a" stroke="#a554c7"/>
+          <text class="pod-label" x="570" y="270">Kafka (events)</text>
+
+          <!-- ns: ticketing -->
+          <rect class="ns" x="40" y="310" width="660" height="90" fill="#1f2434"/>
+          <text class="ns-label" x="52" y="330">Existing ticketing namespace (yours)</text>
+          <rect class="pod" x="60" y="340" width="180" height="40" fill="#2a3a44" stroke="#5cb59c"/>
+          <text class="pod-label" x="150" y="365">Ticketing API</text>
+          <rect class="pod" x="260" y="340" width="180" height="40" fill="#2a3a44" stroke="#5cb59c"/>
+          <text class="pod-label" x="350" y="365">Payments</text>
+          <rect class="pod" x="460" y="340" width="220" height="40" fill="#2a3a44" stroke="#5cb59c"/>
+          <text class="pod-label" x="570" y="365">AI / Concierge agents</text>
+
+          <!-- ns: secrets -->
+          <rect class="ns" x="40" y="420" width="660" height="80" fill="#1f2434"/>
+          <text class="ns-label" x="52" y="440">Secrets &amp; keys</text>
+          <rect class="pod" x="60" y="450" width="200" height="40" fill="#3a2330" stroke="#c75272"/>
+          <text class="pod-label" x="160" y="475">HSM / AWS KMS / Vault</text>
+          <rect class="pod" x="280" y="450" width="200" height="40" fill="#3a2330" stroke="#c75272"/>
+          <text class="pod-label" x="380" y="475">JWKS publisher</text>
+          <rect class="pod" x="500" y="450" width="180" height="40" fill="#3a2330" stroke="#c75272"/>
+          <text class="pod-label" x="590" y="475">OCR &amp; face-match svc</text>
+
+          <!-- Outside: clients -->
+          <rect class="ns" x="740" y="30" width="240" height="490" fill="#1f3a32" stroke="#3a9a7a"/>
+          <text class="ns-label" x="752" y="52">Edge clients</text>
+          <rect class="ext" x="760" y="80" width="200" height="60"/>
+          <text class="pod-label" x="860" y="105">Mobile ticket app</text>
+          <text class="pod-label" x="860" y="125" style="font-size:11px;fill:#a0c8b0">VCI Client SDK · PixelPass</text>
+
+          <rect class="ext" x="760" y="160" width="200" height="60"/>
+          <text class="pod-label" x="860" y="185">Gate scanner (Android)</text>
+          <text class="pod-label" x="860" y="205" style="font-size:11px;fill:#a0c8b0">Inji Verify offline + TFLite</text>
+
+          <rect class="ext" x="760" y="240" width="200" height="60"/>
+          <text class="pod-label" x="860" y="265">Web ticket viewer</text>
+          <text class="pod-label" x="860" y="285" style="font-size:11px;fill:#a0c8b0">React + Verify SDK</text>
+
+          <rect class="ext" x="760" y="320" width="200" height="60"/>
+          <text class="pod-label" x="860" y="345">Partner systems</text>
+          <text class="pod-label" x="860" y="365" style="font-size:11px;fill:#a0c8b0">OAuth client of façade</text>
+
+          <!-- arrows -->
+          <path class="arr" d="M 760 110 L 690 130"/>
+          <path class="arr" d="M 760 190 L 690 230"/>
+          <path class="arr" d="M 760 270 L 690 130"/>
+          <path class="arr" d="M 760 350 L 690 130"/>
+        </svg>
+      </div>
+
+      <h3>Kubernetes shape</h3>
+      <table>
+        <thead><tr><th>Component</th><th>Replicas</th><th>Resources (req / lim)</th><th>Persistence</th></tr></thead>
+        <tbody>
+          <tr><td>Inji Certify</td><td>2–3</td><td>0.5 vCPU / 1 GB → 1 vCPU / 2 GB</td><td>Postgres (HA) for issued-VC log</td></tr>
+          <tr><td>Mimoto BFF</td><td>2–3</td><td>0.25 vCPU / 512 MB → 0.5 vCPU / 1 GB</td><td>Stateless (Redis for nonces)</td></tr>
+          <tr><td>inji-verify-service</td><td>2</td><td>0.25 vCPU / 512 MB → 0.5 vCPU / 1 GB</td><td>Stateless</td></tr>
+          <tr><td>Verified-Entry façade</td><td>3</td><td>0.25 vCPU / 256 MB → 0.5 vCPU / 512 MB</td><td>Stateless</td></tr>
+          <tr><td>OCR / face-match service</td><td>2 (GPU node-pool optional)</td><td>1 vCPU / 2 GB (GPU optional)</td><td>Stateless</td></tr>
+          <tr><td>Postgres / Redis / Kafka</td><td>HA setups</td><td>standard</td><td>persistent volumes</td></tr>
+        </tbody>
+      </table>
+
+      <p>MOSIP publishes a Helm chart for the Inji components (<code>github.com/mosip/mimoto/tree/develop/helm/mimoto</code>) which you can fork for your private registry. For Inji Certify there's also a Helm chart in the official repo plus a custom-plugin K8s guide for shipping your <em>Ticketing Data Provider Plugin</em>.</p>
+    </section>
+
+    <!-- 19. SECURITY -->
+    <section id="security">
+      <h2>19. Security &amp; privacy <a href="#security" class="anchor-link">#</a></h2>
+
+      <h3>Threat model</h3>
+      <table>
+        <thead><tr><th>Threat</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Stolen credential reused by another person</td><td>1:1 face match at the gate against the photo embedded in the signed VC</td></tr>
+          <tr><td>Forged QR pretending to be a valid ticket</td><td>Ed25519 signature verification against your pre-distributed JWKS</td></tr>
+          <tr><td>Mass-scraped photos used for identity fraud</td><td>Live-face challenge (eye-blink or head-turn) during enrollment + storage of only the hash + low-res reference</td></tr>
+          <tr><td>Issuer-key compromise</td><td>Keys live in HSM/KMS only; rotate per-event with date-bounded <code>kid</code>; publish revocation list</td></tr>
+          <tr><td>Sensitive ID data exfil</td><td>ID images discarded immediately after OCR + face-match; only <code>age_at_least_18</code> persists</td></tr>
+          <tr><td>Replay of a presentation</td><td>OpenID4VP <code>nonce</code> bound to each gate session; offline VPs short-lived</td></tr>
+          <tr><td>Lost / stolen device</td><td>Holder key bound to device biometrics; remote wipe via Mimoto status flip</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Privacy properties</h3>
+      <ul>
+        <li><strong>Data minimization</strong> — gate sees a boolean and a photo. Nothing else.</li>
+        <li><strong>Selective disclosure</strong> — SD-JWT means each verifier sees only the claims it asks for in its Presentation Definition.</li>
+        <li><strong>No phone-home at the gate</strong> — the verifier doesn't call back to the issuer in the offline path, so there's no surveillance trail.</li>
+        <li><strong>Right to be forgotten</strong> — to comply with GDPR / Privacy Act 1988 (AU), revoke and delete the VC plus the row in the Ticketing API. The QR a user has on their phone still cryptographically verifies as <em>signed</em>, but the status list will mark it revoked.</li>
+      </ul>
+
+      <h3>Compliance hooks</h3>
+      <table>
+        <thead><tr><th>Regulation</th><th>Where it bites</th><th>How the design handles it</th></tr></thead>
+        <tbody>
+          <tr><td>GDPR / Privacy Act (AU)</td><td>PII collection for age check</td><td>ID image discarded post-OCR; only boolean + hash retained</td></tr>
+          <tr><td>Liquor licensing (AU state-by-state)</td><td>Proof of age at entry</td><td>Selectively-disclosed <code>age_at_least_18</code> claim</td></tr>
+          <tr><td>PCI-DSS</td><td>Payment data</td><td>Out of MOSIP scope — your existing payments stack untouched</td></tr>
+          <tr><td>WCAG / accessibility</td><td>Selfie capture &amp; gate UX</td><td>Manual-override gate flow + voice-activated capture in the app</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 20. ROADMAP -->
+    <section id="roadmap">
+      <h2>20. Implementation roadmap <a href="#roadmap" class="anchor-link">#</a></h2>
+
+      <h3>Phase 0 — Foundations (2 weeks)</h3>
+      <ul>
+        <li>Stand up Inji Certify + Mimoto on a single-node Docker host</li>
+        <li>Generate your event-issuer Ed25519 key in KMS; publish JWKS at <code>certify.yourdomain.com/.well-known/jwks.json</code></li>
+        <li>Define the <code>EventTicketCredential</code> schema &amp; JSON-LD context</li>
+        <li>Wire the embedded VCI Client SDK into a throwaway mobile build; confirm round-trip silent issuance with a hard-coded order</li>
+      </ul>
+
+      <h3>Phase 1 — Plan A online happy path (3 weeks)</h3>
+      <ul>
+        <li>Build the Verified-Entry façade with the four endpoints from §15</li>
+        <li>Write the Ticketing Data Provider Plugin for Inji Certify</li>
+        <li>Add selfie-capture to the app + photo_hash binding</li>
+        <li>Ship a React gate prototype with <code>OpenID4VPVerification</code></li>
+      </ul>
+
+      <h3>Phase 2 — Age verification (2 weeks)</h3>
+      <ul>
+        <li>ID-scan camera flow + OCR service (Textract or self-hosted Tesseract)</li>
+        <li>SD-JWT schema work in Inji Certify; replace JSON-LD output for the 18+ credential type</li>
+        <li>Privacy review: prove ID image is discarded before the VC is signed</li>
+      </ul>
+
+      <h3>Phase 3 — Plan B offline gate (3 weeks)</h3>
+      <ul>
+        <li>Native Android gate app with PixelPass + TFLite face match</li>
+        <li>JWKS pre-distribution pipeline (signed binary updates over MDM)</li>
+        <li>Status-list daily refresh + offline cache</li>
+        <li>Run a closed venue trial with 1,000 attendees</li>
+      </ul>
+
+      <h3>Phase 4 — Plugin &amp; partner enablement (ongoing)</h3>
+      <ul>
+        <li>Publish OpenAPI for the Verified-Entry façade</li>
+        <li>White-label SDK packaging for partner ticketing apps</li>
+        <li>AI-agent tool definitions (LangChain / function-calling)</li>
+        <li>Event-bus topics for downstream analytics &amp; fraud monitoring</li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <!-- 21. FAQ -->
+    <section id="faq">
+      <h2>21. FAQ <a href="#faq" class="anchor-link">#</a></h2>
+
+      <details>
+        <summary>Why MOSIP and not a roll-your-own JWT issuer?</summary>
+        <p>You could roll your own — but you'd reinvent OpenID4VCI, OpenID4VP, Selective Disclosure, PEX, status lists, and the offline QR encoding. MOSIP's Inji stack is open-source, audited, OpenID-foundation-aligned, and used by national-scale ID programs. You get the same primitives without writing them from scratch.</p>
+      </details>
+
+      <details>
+        <summary>Does the user have to install an Inji Wallet app?</summary>
+        <p>No. The PRD specifies a "silent wallet" experience — wallet logic is embedded inside your ticketing app via the Inji VCI Client SDK. The user never sees a separate wallet.</p>
+      </details>
+
+      <details>
+        <summary>Will this work for non-18+ events too?</summary>
+        <p>Yes. The age claim is optional. The same architecture issues an <code>EventTicketCredential</code> without an age claim for general-admission events. The gate's Presentation Definition simply skips the age constraint.</p>
+      </details>
+
+      <details>
+        <summary>What about Apple Wallet / Google Wallet?</summary>
+        <p>Different model — those are issuer-controlled passes with limited cryptographic verification. The Inji approach is W3C-VC native and verifier-agnostic. You could optionally double-issue (one Apple/Google pass for display convenience, one VC for verification) but it's not required.</p>
+      </details>
+
+      <details>
+        <summary>What is the licensing situation?</summary>
+        <p>The Inji components are licensed under MPL-2.0. You can use them commercially; modifications to the Inji code itself must remain MPL-2.0. Your application code on top is unaffected.</p>
+      </details>
+
+      <details>
+        <summary>Does this scale to 100,000+ ticket holders at a single venue?</summary>
+        <p>Yes. The bottleneck is on the wallet side (per-device) and the gate side (per-scanner). Both scale horizontally. Inji Certify is a thin signing path — a single pod handles thousands of signs/second. The gate's offline mode means even venue Wi-Fi saturation doesn't matter.</p>
+      </details>
+    </section>
+
+    <!-- 22. SOURCES -->
+    <section id="sources">
+      <h2>22. Sources &amp; standards <a href="#sources" class="anchor-link">#</a></h2>
+
+      <h3>Inji / MOSIP documentation</h3>
+      <ul>
+        <li><a href="https://docs.inji.io/">Inji Stack documentation</a></li>
+        <li><a href="https://docs.inji.io/inji-certify/overview">Inji Certify · Overview</a></li>
+        <li><a href="https://mosip.stoplight.io/docs/inji-certify">Inji Certify · API reference (Stoplight)</a></li>
+        <li><a href="https://docs.inji.io/inji-verify/overview">Inji Verify · Overview</a></li>
+        <li><a href="https://docs.inji.io/inji-verify/technical-overview/integration-guides/openid4vp-vp-verification-integration-guide">Inji Verify · OpenID4VP integration guide</a></li>
+        <li><a href="https://docs.mosip.io/inji/inji-wallet/inji-mobile/technical-overview/backend-services/mimoto">Mimoto BFF · Documentation</a></li>
+        <li><a href="https://mosip.stoplight.io/docs/mimoto/d83e697cded11-wallet-binding-bind-credential-with-wallet">Mimoto · Wallet binding API</a></li>
+        <li><a href="https://docs.mosip.io/1.2.0/readme/standards-and-specifications/mosip-standards/169-qr-code-specifications-1.0.0.md">Claim 169 · QR specification 1.0</a></li>
+      </ul>
+
+      <h3>GitHub repositories</h3>
+      <ul>
+        <li><a href="https://github.com/mosip/inji-certify">mosip/inji-certify</a></li>
+        <li><a href="https://github.com/mosip/inji-vci-client">mosip/inji-vci-client (Kotlin)</a></li>
+        <li><a href="https://github.com/inji/inji-vci-client-ios-swift">inji/inji-vci-client-ios-swift</a></li>
+        <li><a href="https://github.com/mosip/inji-openid4vp">mosip/inji-openid4vp</a></li>
+        <li><a href="https://github.com/inji/inji-openid4vp-ios-swift">inji/inji-openid4vp-ios-swift</a></li>
+        <li><a href="https://github.com/mosip/pixelpass">mosip/pixelpass</a></li>
+        <li><a href="https://github.com/inji/pixelpass-ios-swift">inji/pixelpass-ios-swift</a></li>
+        <li><a href="https://github.com/mosip/mimoto">mosip/mimoto</a></li>
+        <li><a href="https://www.npmjs.com/package/@mosip/pixelpass">@mosip/pixelpass · npm</a></li>
+        <li><a href="https://www.npmjs.com/package/@mosip/react-inji-verify-sdk">@mosip/react-inji-verify-sdk · npm</a></li>
+      </ul>
+
+      <h3>Standards &amp; specifications</h3>
+      <ul>
+        <li><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-ID1.html">OpenID for Verifiable Credential Issuance (OpenID4VCI) — draft 13</a></li>
+        <li><a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID for Verifiable Presentations (OpenID4VP) 1.0</a></li>
+        <li>W3C · Verifiable Credentials Data Model 2.0</li>
+        <li>W3C · Bitstring Status List 2023</li>
+        <li>IETF · SD-JWT for Verifiable Credentials (draft-ietf-oauth-sd-jwt-vc)</li>
+        <li>RFC 8392 · CBOR Web Token (CWT)</li>
+        <li>RFC 7049 · CBOR</li>
+        <li>RFC 7636 · PKCE for OAuth 2.0</li>
+        <li>ISO 18013-5 · mDL (mobile driving licence)</li>
+      </ul>
+
+    </section>
+
+    <div class="footer">
+      <p>Generated as a solutioning reference for embedding the MOSIP Inji credentialing stack into a generic ticketing platform. Pin component versions against the linked Stoplight contracts before implementation.</p>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>
